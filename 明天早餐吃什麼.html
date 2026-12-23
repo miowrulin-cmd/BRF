@@ -1,0 +1,3633 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>明天早餐吃什麼</title>
+    <meta
+      name="claude:search"
+      content="給孩子用的早餐點餐網頁：先從漢堡、餅皮、杯杯、蛋與粥、厚土司、夾土司、飯糰比薩七大系列挑一系，再從家裡食材做得出來的早餐裡挑一道，配一杯飲料、選要不要水果，最後得到一張早餐單，有熱量和給大人的作法。另有大人設定頁，可勾選家裡現有食材、飲料和水果，瀏覽 140 道營養食譜，並新增食材、早餐、飲料和水果；設定會雲端同步到其他裝置。畫面是明亮的黃色點餐板，各系列有自己的顏色。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE children: a playful order counter, bright but tidy
+   IDEA a breakfast shop order board: pick a series, then a dish, then a drink, and an order ticket prints
+   PICTURE the big coloured series tiles, then dish cards built from their ingredient pictures
+   COLOUR yolk yellow ground, each series its own colour (tomato, orange, berry, plum, toast, leaf, sky), cocoa ink
+   TYPE Huninn rounded display + Noto Sans TC text
+   LAYOUT laptop: title and steps on the left, ticket on the right, stage below; phone: title, steps, ticket, stage */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffd84a, #2a1f0c);
+        --card: light-dark(#fffdf4, #3a2c13);
+        --ink: light-dark(#3b2414, #fff3d6);
+        --soft: light-dark(#7a5a3a, #d9c49b);
+        --red: light-dark(#e8432e, #ff6b53);
+        --blue: light-dark(#2f86d1, #69c0f5);
+        --green: light-dark(#2f9e5a, #5fd08a);
+        --shadow: light-dark(#e2b51f, #140e04);
+        --tint: light-dark(#fff3c4, #47361a);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 "Noto Sans TC",
+          "PingFang TC",
+          "Microsoft JhengHei",
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3,
+      .disp {
+        font-family: "Huninn", "Noto Sans TC", sans-serif;
+        font-weight: 400;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: clamp(20px, 3vw, 40px) max(4vw, 16px) 48px;
+      }
+      .top {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 52px);
+        line-height: 1.05;
+        margin: 0 0 14px;
+        letter-spacing: -0.01em;
+      }
+      .steps {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .steps li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px 6px 6px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--card) 55%, transparent);
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--soft);
+      }
+      .steps li b {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--card);
+        color: var(--soft);
+        font-size: 14px;
+      }
+      .steps li.on {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .steps li.on b {
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .steps li.ok b {
+        background: var(--green);
+        color: #fff;
+      }
+      .ticket {
+        background: var(--card);
+        border-radius: 22px;
+        padding: 14px 16px;
+        border: 3px dashed var(--red);
+        display: grid;
+        gap: 8px;
+      }
+      .ticket h2 {
+        margin: 0;
+        font-size: 20px;
+        color: var(--red);
+      }
+      .trow {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .slot {
+        border-radius: 14px;
+        background: var(--tint);
+        padding: 8px 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 62px;
+      }
+      .slot .em {
+        font-size: 30px;
+        line-height: 1;
+      }
+      .slot b {
+        display: block;
+        font-size: 15px;
+        line-height: 1.25;
+      }
+      .slot small {
+        color: var(--soft);
+        font-size: 13px;
+      }
+      .slot.empty {
+        color: var(--soft);
+        font-size: 14px;
+        justify-content: center;
+        text-align: center;
+      }
+      .tsum {
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .stage {
+        margin-top: 28px;
+      }
+      .shead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        margin-bottom: 16px;
+      }
+      .shead h2 {
+        margin: 0;
+        font-size: clamp(26px, 3.4vw, 34px);
+        line-height: 1.1;
+        flex: 1 1 280px;
+      }
+      .btn {
+        border: 3px solid var(--ink);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 8px 18px;
+        min-height: 48px;
+        cursor: pointer;
+        font-weight: 700;
+        box-shadow: 0 4px 0 var(--ink);
+      }
+      .btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 var(--ink);
+      }
+      .btn.red {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+        box-shadow: 0 4px 0 color-mix(in srgb, var(--red) 60%, #000);
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 4px solid var(--blue);
+        outline-offset: 3px;
+      }
+      .series {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 16px;
+      }
+      .sr {
+        --c: #e8432e;
+        position: relative;
+        text-align: left;
+        border: 0;
+        border-radius: 26px;
+        background: var(--card);
+        cursor: pointer;
+        padding: 0;
+        overflow: hidden;
+        box-shadow: 0 7px 0 color-mix(in srgb, var(--c) 55%, #000);
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr);
+        animation: rise 0.45s both;
+        animation-delay: calc(var(--i) * 55ms);
+      }
+      .sr:hover {
+        transform: translateY(-3px) rotate(-0.4deg);
+      }
+      .sr .pic {
+        background: var(--c);
+        display: grid;
+        place-items: center;
+        font-size: 58px;
+      }
+      .sr .tx {
+        padding: 14px 16px 14px 14px;
+        display: grid;
+        gap: 4px;
+        align-content: center;
+      }
+      .sr h3 {
+        margin: 0;
+        font-size: 26px;
+        line-height: 1.1;
+        color: var(--c);
+      }
+      .sr p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--soft);
+        line-height: 1.4;
+      }
+      .sr .n {
+        font-weight: 900;
+        font-size: 15px;
+      }
+      .sr.none {
+        filter: grayscale(0.85);
+        opacity: 0.6;
+        box-shadow: 0 7px 0 #0003;
+      }
+      .dishes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 14px;
+      }
+      .dish {
+        --c: #e8432e;
+        position: relative;
+        text-align: left;
+        border: 3px solid transparent;
+        border-radius: 22px;
+        background: var(--card);
+        cursor: pointer;
+        padding: 0;
+        overflow: hidden;
+        box-shadow: 0 6px 0 var(--shadow);
+        display: grid;
+        animation: rise 0.4s both;
+        animation-delay: calc(var(--i) * 35ms);
+      }
+      .dish:hover {
+        transform: translateY(-3px);
+      }
+      .dish .ings {
+        background: color-mix(in srgb, var(--c) 18%, var(--card));
+        padding: 14px 12px 10px;
+        font-size: 34px;
+        line-height: 1.15;
+        letter-spacing: 2px;
+        min-height: 68px;
+      }
+      .dish .tx {
+        padding: 10px 14px 14px;
+        display: grid;
+        gap: 6px;
+      }
+      .dish h3 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.25;
+      }
+      .dish.on {
+        border-color: var(--red);
+      }
+      .dish.on::after {
+        content: "✓ 已選";
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: var(--red);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 999px;
+      }
+      .dish.spin {
+        border-color: var(--blue);
+        transform: scale(1.04);
+      }
+      .kc {
+        justify-self: start;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: color-mix(in srgb, #ff9a3c 26%, var(--card));
+        white-space: nowrap;
+      }
+      .drinks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 14px;
+      }
+      .drink {
+        border: 3px solid transparent;
+        background: var(--card);
+        border-radius: 22px;
+        padding: 14px;
+        cursor: pointer;
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        box-shadow: 0 6px 0 var(--shadow);
+        font-weight: 700;
+        animation: rise 0.4s both;
+        animation-delay: calc(var(--i) * 45ms);
+      }
+      .drink .em {
+        font-size: 52px;
+        line-height: 1.1;
+      }
+      .drink small {
+        color: var(--soft);
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .drink.on {
+        border-color: var(--red);
+      }
+      .empty {
+        background: var(--card);
+        border-radius: 22px;
+        padding: 28px;
+        text-align: center;
+        font-size: 18px;
+      }
+      .done {
+        background: var(--card);
+        border-radius: 30px;
+        padding: clamp(20px, 3vw, 34px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        gap: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .plate {
+        display: grid;
+        place-items: center;
+        gap: 6px;
+        text-align: center;
+      }
+      .plate .disc {
+        width: min(240px, 60vw);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 50% 45%,
+          #fff 0 52%,
+          #efe6d2 53% 62%,
+          #fff 63%
+        );
+        box-shadow: 0 10px 0 #0002;
+        display: grid;
+        place-items: center;
+        font-size: clamp(70px, 12vw, 104px);
+        position: relative;
+      }
+      .plate .disc.cup-disc {
+        background: radial-gradient(
+          circle at 50% 45%,
+          #fff 0 52%,
+          #f1dfd0 53% 62%,
+          #fff 63%
+        );
+      }
+      .cup-meal {
+        width: 138px;
+        height: 148px;
+        margin: 8px auto 0;
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        filter: drop-shadow(0 10px 5px rgb(59 36 20 / 0.18));
+      }
+      .cup-meal::before {
+        content: "";
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        top: 22px;
+        bottom: 8px;
+        border: 5px solid #fff;
+        border-top: 0;
+        border-radius: 10px 10px 34px 34px;
+        background: linear-gradient(
+          150deg,
+          var(--cup-light, #ffd7e9) 0 18%,
+          var(--cup-main, #d6478a) 19% 100%
+        );
+        box-shadow:
+          inset -12px 0 0 rgb(255 255 255 / 0.16),
+          inset 8px 0 0 rgb(255 255 255 / 0.12);
+      }
+      .cup-meal::after {
+        content: "";
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        top: 18px;
+        height: 18px;
+        border: 5px solid #fff;
+        border-radius: 50%;
+        background: var(--cup-top, #ffe0ef);
+        box-shadow: 0 5px 0 rgb(59 36 20 / 0.12);
+      }
+      .cup-meal .cup-contents {
+        position: absolute;
+        z-index: 2;
+        left: 30px;
+        right: 30px;
+        top: 18px;
+        height: 94px;
+        display: flex;
+        align-content: center;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1px 4px;
+        overflow: hidden;
+        font-size: 38px;
+        line-height: 0.95;
+        text-align: center;
+        text-shadow: 0 2px 0 rgb(59 36 20 / 0.12);
+      }
+      .cup-meal .cup-contents span {
+        display: inline-block;
+        filter: drop-shadow(0 3px 2px rgb(59 36 20 / 0.16));
+      }
+      .plate .cup {
+        position: absolute;
+        right: -14px;
+        bottom: -6px;
+        font-size: 58px;
+      }
+      .plate h2 {
+        margin: 6px 0 0;
+        font-size: clamp(26px, 3vw, 34px);
+        line-height: 1.15;
+      }
+      .big {
+        font-family: "Huninn", sans-serif;
+        font-size: clamp(36px, 5vw, 52px);
+        color: var(--red);
+        line-height: 1;
+      }
+      .recipe h3 {
+        font-size: 20px;
+        margin: 0 0 6px;
+      }
+      .recipe p {
+        margin: 0 0 12px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0 0 12px;
+        padding: 0;
+        list-style: none;
+      }
+      .chips li {
+        background: var(--tint);
+        border-radius: 10px;
+        padding: 4px 10px;
+        font-size: 15px;
+      }
+      .conf {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .conf i {
+        position: absolute;
+        top: -20px;
+        width: 10px;
+        height: 16px;
+        border-radius: 3px;
+        animation: fall 1.6s ease-in forwards;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(560px) rotate(540deg);
+          opacity: 0;
+        }
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(14px) scale(0.97);
+        }
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(0.6);
+        }
+        70% {
+          transform: scale(1.12);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .slot.pop .em {
+        animation: pop 0.4s ease-out;
+      }
+      .foot {
+        margin-top: 30px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .plink {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--soft);
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      dialog {
+        border: 0;
+        border-radius: 28px;
+        padding: 0;
+        width: min(560px, calc(100% - 24px));
+        max-height: calc(100% - 24px);
+        background: var(--card);
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: rgb(40 25 10/0.55);
+      }
+      .dh {
+        --c: #e8432e;
+        background: color-mix(in srgb, var(--c) 22%, var(--card));
+        padding: 20px 22px 16px;
+      }
+      .dh .ings {
+        font-size: 40px;
+        letter-spacing: 3px;
+        line-height: 1.2;
+      }
+      .dh h2 {
+        margin: 6px 0 6px;
+        font-size: 28px;
+        line-height: 1.15;
+      }
+      .db {
+        padding: 16px 22px 22px;
+      }
+      .db h3 {
+        font-size: 18px;
+        margin: 4px 0 6px;
+      }
+      .acts {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .acts .btn {
+        flex: 1;
+      }
+      /* parent */
+      #parent .wrap {
+        max-width: 1040px;
+      }
+      .pbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .pbar h1 {
+        margin: 0;
+      }
+      .box {
+        background: var(--card);
+        border-radius: 22px;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 6px 0 var(--shadow);
+      }
+      .box h2 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      .box > p {
+        margin: 0 0 14px;
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .mini {
+        font-size: 15px;
+        font-weight: 700;
+        border: 2px solid var(--ink);
+        background: none;
+        border-radius: 999px;
+        padding: 6px 14px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .grp {
+        margin: 12px 0 6px;
+        font-size: 15px;
+        font-weight: 900;
+        color: var(--soft);
+      }
+      .pick {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        gap: 8px;
+      }
+      .ing {
+        font-weight: 700;
+        background: var(--tint);
+        border: 3px solid transparent;
+        border-radius: 14px;
+        min-height: 50px;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        text-align: left;
+        font-size: 15px;
+      }
+      .ing .em {
+        font-size: 24px;
+        line-height: 1;
+      }
+      .ing .bx {
+        margin-left: auto;
+        width: 22px;
+        height: 22px;
+        flex: none;
+        border-radius: 7px;
+        border: 3px solid var(--soft);
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        color: #fff;
+      }
+      .ing[aria-pressed="true"] {
+        border-color: var(--green);
+        background: color-mix(in srgb, var(--green) 14%, var(--card));
+      }
+      .ing[aria-pressed="true"] .bx {
+        background: var(--green);
+        border-color: var(--green);
+      }
+      .ing[aria-pressed="true"] .bx::after {
+        content: "✓";
+      }
+      .ing .x {
+        font-size: 13px;
+        color: var(--soft);
+        font-weight: 500;
+      }
+      .ing .del {
+        border: 0;
+        background: none;
+        color: var(--soft);
+        font-size: 18px;
+        min-width: 32px;
+        min-height: 32px;
+        cursor: pointer;
+        margin-left: 2px;
+      }
+      .itm {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+      }
+      .itm .ing {
+        flex: 1;
+      }
+      .meter {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .mt {
+        border-radius: 14px;
+        background: var(--tint);
+        padding: 8px 12px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .mt .bar {
+        height: 8px;
+        border-radius: 9px;
+        background: color-mix(in srgb, var(--soft) 25%, transparent);
+        margin-top: 6px;
+        overflow: hidden;
+      }
+      .mt .bar i {
+        display: block;
+        height: 100%;
+        background: var(--c);
+      }
+      .unlock {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .unlock span {
+        background: color-mix(in srgb, var(--blue) 14%, var(--card));
+        border-radius: 12px;
+        padding: 6px 12px;
+        font-size: 15px;
+      }
+      details.sx {
+        border-top: 2px solid var(--tint);
+      }
+      details.sx summary {
+        cursor: pointer;
+        padding: 12px 4px;
+        font-weight: 900;
+        font-size: 18px;
+        list-style-position: inside;
+      }
+      .rl {
+        list-style: none;
+        margin: 0 0 12px;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .rl li {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: var(--tint);
+      }
+      .rl li.off {
+        opacity: 0.5;
+      }
+      .rl .st {
+        font-size: 18px;
+        text-align: center;
+      }
+      .rl b {
+        display: block;
+      }
+      .rl small {
+        color: var(--soft);
+        font-size: 13px;
+        display: block;
+      }
+      .rl small.miss {
+        color: var(--red);
+      }
+      .rl button {
+        font-size: 13px;
+        font-weight: 700;
+        border: 2px solid var(--soft);
+        background: none;
+        border-radius: 999px;
+        padding: 4px 10px;
+        min-height: 40px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .frow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: end;
+        margin-bottom: 12px;
+      }
+      .fld {
+        display: grid;
+        gap: 4px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .fld input,
+      .fld select,
+      .fld textarea {
+        font: inherit;
+        font-size: 16px;
+        font-weight: 400;
+        color: var(--ink);
+        background: var(--tint);
+        border: 2px solid var(--soft);
+        border-radius: 12px;
+        padding: 9px 12px;
+        min-height: 46px;
+      }
+      .fld textarea {
+        min-height: 90px;
+        resize: vertical;
+        width: 100%;
+      }
+      .w-nm {
+        width: 12em;
+      }
+      .w-kc {
+        width: 7em;
+      }
+      .go {
+        font-weight: 900;
+        border: 0;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff;
+        min-height: 46px;
+        padding: 0 22px;
+        cursor: pointer;
+      }
+      .cks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .cks label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--tint);
+        border-radius: 12px;
+        padding: 6px 10px;
+        font-size: 15px;
+        min-height: 44px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      .cks input {
+        width: 20px;
+        height: 20px;
+      }
+      .msg {
+        font-weight: 700;
+        color: var(--green);
+        min-height: 1.5em;
+        margin: 4px 0 0;
+      }
+      .msg.err {
+        color: var(--red);
+      }
+      .emo {
+        position: relative;
+      }
+      .emo summary {
+        list-style: none;
+        display: grid;
+        place-items: center;
+        width: 4.2em;
+        min-height: 46px;
+        font-size: 26px;
+        border: 2px solid var(--soft);
+        border-radius: 12px;
+        background: var(--tint);
+        cursor: pointer;
+      }
+      .emo summary::-webkit-details-marker {
+        display: none;
+      }
+      .eg {
+        position: absolute;
+        z-index: 5;
+        top: calc(100% + 6px);
+        left: 0;
+        width: min(340px, calc(100vw - 40px));
+        max-height: 260px;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+        gap: 4px;
+        padding: 8px;
+        background: var(--card);
+        border: 2px solid var(--soft);
+        border-radius: 16px;
+        box-shadow: 0 10px 24px rgb(0 0 0/0.18);
+      }
+      .eg button {
+        font-size: 26px;
+        min-height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        cursor: pointer;
+      }
+      .eg button[aria-pressed="true"],
+      .eg button:hover {
+        background: var(--tint);
+      }
+      .note {
+        color: var(--soft);
+        font-size: 14px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      @media (max-width: 820px) {
+        .top {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .done {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .series {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .sr {
+          grid-template-columns: 80px minmax(0, 1fr);
+        }
+        .sr .pic {
+          font-size: 46px;
+        }
+        .dishes,
+        .drinks {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .dish .ings {
+          font-size: 26px;
+          min-height: 56px;
+          padding: 10px;
+        }
+        .dish h3 {
+          font-size: 17px;
+        }
+        .trow {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .rl li {
+          grid-template-columns: 24px minmax(0, 1fr);
+        }
+        .rl li button {
+          grid-column: 2;
+          justify-self: start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="kid">
+      <div class="wrap">
+        <div class="top">
+          <div>
+            <h1>明天早餐吃什麼？</h1>
+            <ol class="steps" id="steps"></ol>
+          </div>
+          <section class="ticket" aria-live="polite">
+            <h2>我的早餐單</h2>
+            <div class="trow" id="trow"></div>
+            <div class="tsum" id="tsum"></div>
+          </section>
+        </div>
+        <main class="stage" id="stage"></main>
+        <div class="foot">
+          <span
+            class="note"
+            id="ksync"
+            style="margin-right: auto; align-self: center"
+          ></span
+          ><a class="plink" href="#parent"
+            >⚙ 大人設定（食材、飲料、水果、全部食譜）</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <div id="parent" hidden>
+      <div class="wrap">
+        <div class="pbar">
+          <h1>大人設定</h1>
+          <span class="note" id="famTag"></span>
+          <a
+            class="btn"
+            href="#"
+            style="
+              text-decoration: none;
+              display: inline-flex;
+              align-items: center;
+            "
+            >← 回到孩子的畫面</a
+          >
+        </div>
+
+        <section class="box">
+          <h2>家裡現在有什麼？</h2>
+          <p>
+            打開冰箱和櫃子看看，有的就勾起來。孩子只會看到用這些食材做得出來的早餐。食譜寫「白飯／燕麥」這類的，有其中一樣就算可以做。
+          </p>
+          <div class="row">
+            <button class="mini" id="ingAll" type="button">全部都有</button
+            ><button class="mini" id="ingNone" type="button">全部清掉</button>
+          </div>
+          <div id="pantry"></div>
+          <div class="meter" id="meter"></div>
+          <div id="unlock"></div>
+        </section>
+
+        <section class="box">
+          <h2>飲料清單</h2>
+          <p>
+            勾起來的飲料才會出現在孩子的第三關。有寫「需要」食材的飲料（例如南瓜牛奶要南瓜和牛奶），上面的食材也要勾齊才會出現。
+          </p>
+          <div class="pick" id="drList"></div>
+          <form class="frow" id="drForm" style="margin-top: 14px">
+            <div class="fld">
+              圖示
+              <details class="emo">
+                <summary aria-label="挑選圖示"><span>🥤</span></summary>
+                <div class="eg" data-for="ndEm" data-def="🥤"></div>
+              </details>
+              <input type="hidden" id="ndEm" value="🥤" />
+            </div>
+            <label class="fld"
+              >飲料名稱<input
+                class="w-nm"
+                id="ndName"
+                maxlength="12"
+                placeholder="例如：米漿"
+            /></label>
+            <label class="fld"
+              >熱量（大卡）<input
+                class="w-kc"
+                id="ndK"
+                type="number"
+                min="0"
+                max="1000"
+                inputmode="numeric"
+                placeholder="例如 150"
+            /></label>
+            <div class="fld" style="flex-basis: 100%">
+              需要的食材（可不選；有選的話，家裡食材齊了孩子才看得到）
+              <div class="cks" id="ndReq"></div>
+            </div>
+            <button class="go" type="submit">新增飲料</button>
+          </form>
+          <p class="msg" id="drMsg" aria-live="polite"></p>
+        </section>
+
+        <section class="box">
+          <h2>水果清單</h2>
+          <p>
+            勾起來的水果才會出現在孩子的第三關，孩子也可以選「不要水果」。熱量以一份（約一個拳頭大）估算。
+          </p>
+          <div class="pick" id="frList"></div>
+          <form class="frow" id="frForm" style="margin-top: 14px">
+            <div class="fld">
+              圖示
+              <details class="emo">
+                <summary aria-label="挑選圖示"><span>🍎</span></summary>
+                <div class="eg" data-for="nuEm" data-def="🍎"></div>
+              </details>
+              <input type="hidden" id="nuEm" value="🍎" />
+            </div>
+            <label class="fld"
+              >水果名稱<input
+                class="w-nm"
+                id="nuName"
+                maxlength="12"
+                placeholder="例如：百香果"
+            /></label>
+            <label class="fld"
+              >熱量（大卡）<input
+                class="w-kc"
+                id="nuK"
+                type="number"
+                min="0"
+                max="1000"
+                inputmode="numeric"
+                placeholder="例如 60"
+            /></label>
+            <button class="go" type="submit">新增水果</button>
+          </form>
+          <p class="msg" id="frMsg" aria-live="polite"></p>
+        </section>
+
+        <section class="box">
+          <h2>七大系列食譜</h2>
+          <p id="recCount"></p>
+          <div id="recList"></div>
+        </section>
+
+        <section class="box">
+          <h2>新增食材</h2>
+          <p>新增的食材會出現在上面的勾選區，也可以用在自己新增的早餐裡。</p>
+          <form class="frow" id="ingForm">
+            <div class="fld">
+              圖示
+              <details class="emo">
+                <summary aria-label="挑選圖示"><span>🥫</span></summary>
+                <div class="eg" data-for="niEm" data-def="🥫"></div>
+              </details>
+              <input type="hidden" id="niEm" value="🥫" />
+            </div>
+            <label class="fld"
+              >食材名稱<input
+                class="w-nm"
+                id="niName"
+                maxlength="12"
+                placeholder="例如：酪梨"
+            /></label>
+            <label class="fld">分類<select id="niCat"></select></label>
+            <label class="fld"
+              >熱量（大卡）<input
+                class="w-kc"
+                id="niK"
+                type="number"
+                min="0"
+                max="1000"
+                inputmode="numeric"
+                placeholder="可不填"
+            /></label>
+            <button class="go" type="submit">新增食材</button>
+          </form>
+          <p class="msg" id="ingMsg" aria-live="polite"></p>
+          <ul class="rl" id="ciList"></ul>
+        </section>
+
+        <section class="box">
+          <h2>新增早餐</h2>
+          <p>
+            選好系列、勾需要的食材，家裡食材齊了，孩子就挑得到。熱量不填的話會用食材自動估算。
+          </p>
+          <form id="foodForm">
+            <div class="frow">
+              <label class="fld">系列<select id="nfS"></select></label>
+              <label class="fld"
+                >早餐名稱<input
+                  class="w-nm"
+                  id="nfName"
+                  maxlength="16"
+                  placeholder="例如：酪梨鮪魚堡"
+              /></label>
+              <label class="fld"
+                >熱量（大卡）<input
+                  class="w-kc"
+                  id="nfK"
+                  type="number"
+                  min="0"
+                  max="2000"
+                  inputmode="numeric"
+                  placeholder="自動估算"
+              /></label>
+            </div>
+            <div class="fld" style="margin-bottom: 12px">
+              需要的食材
+              <div class="cks" id="nfReq"></div>
+            </div>
+            <label class="fld" style="margin-bottom: 12px"
+              >作法<textarea
+                id="nfHow"
+                placeholder="例如：酪梨壓成泥，拌入鮪魚，夾進漢堡麵包。"
+              ></textarea>
+            </label>
+            <button class="go" type="submit">新增早餐</button>
+          </form>
+          <p class="msg" id="foodMsg" aria-live="polite"></p>
+        </section>
+        <p class="note" id="sync"></p>
+        <p class="note">熱量是依常見一人份份量估算的大約數字。</p>
+      </div>
+    </div>
+
+    <dialog id="dlg" aria-labelledby="dTitle">
+      <div class="dh" id="dHead">
+        <div class="ings" id="dIngs" aria-hidden="true"></div>
+        <h2 id="dTitle"></h2>
+        <span class="kc" id="dK"></span>
+      </div>
+      <div class="db">
+        <h3>用到的食材</h3>
+        <ul class="chips" id="dNeed"></ul>
+        <h3>大人的作法</h3>
+        <p id="dHow" style="margin: 0"></p>
+        <div class="acts">
+          <button class="btn red" id="dPick" type="button">就吃這個吧！</button>
+          <button class="btn" id="dClose" type="button">我想再看看</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      {
+        const DATA = {
+          series: [
+            {
+              id: "burger",
+              name: "漢堡系",
+              em: "🍔",
+              desc: "漢堡麵包為底，蛋白質和蔬菜一層層疊起來",
+            },
+            {
+              id: "wrap",
+              name: "餅皮系",
+              em: "🌯",
+              desc: "蛋餅皮、薄餅皮，包一包、捲一捲就完成",
+            },
+            {
+              id: "cup",
+              name: "杯杯系",
+              em: "🥣",
+              desc: "裝在杯子裡，拌一拌、蒸一蒸或微波就好",
+            },
+            {
+              id: "porridge",
+              name: "蛋與粥系",
+              em: "🍲",
+              desc: "雞蛋、白飯或燕麥煮成粥，暖呼呼軟綿綿",
+            },
+            {
+              id: "thick",
+              name: "厚土司系",
+              em: "🍞",
+              desc: "厚片土司像披薩一樣鋪料烘烤，或塗上醬料",
+            },
+            {
+              id: "sandwich",
+              name: "夾土司系",
+              em: "🥪",
+              desc: "兩片土司夾滿餡料，方便帶著走",
+            },
+            {
+              id: "rice",
+              name: "飯糰比薩系",
+              em: "🍙",
+              desc: "白飯、燕麥或花椰菜米，捏成飯糰或壓成比薩",
+            },
+          ],
+          ings: [
+            { id: "beef", name: "牛絞肉", em: "🥩", cat: "meat", k: 200 },
+            {
+              id: "chicken",
+              name: "雞腿排／雞肉",
+              em: "🍗",
+              cat: "meat",
+              k: 220,
+            },
+            { id: "ham", name: "火腿", em: "🥓", cat: "meat", k: 40 },
+            { id: "tuna", name: "鮪魚罐頭", em: "🐟", cat: "meat", k: 70 },
+            { id: "floss", name: "肉鬆", em: "🍖", cat: "meat", k: 50 },
+            { id: "egg", name: "雞蛋", em: "🥚", cat: "meat", k: 75 },
+            { id: "tofu", name: "板豆腐", em: "⬜", cat: "meat", k: 100 },
+            { id: "shred", name: "乳酪絲", em: "🧀", cat: "dairy", k: 80 },
+            { id: "slice", name: "起司片", em: "🟨", cat: "dairy", k: 60 },
+            {
+              id: "mozz",
+              name: "摩佐羅拉乾酪條",
+              em: "🍡",
+              cat: "dairy",
+              k: 80,
+            },
+            { id: "yogurt", name: "優格", em: "🍶", cat: "dairy", k: 100 },
+            { id: "butter", name: "奶油", em: "🧈", cat: "dairy", k: 70 },
+            { id: "broc", name: "花椰菜", em: "🥦", cat: "veg", k: 15 },
+            { id: "cauli", name: "白花椰菜", em: "🤍", cat: "veg", k: 20 },
+            { id: "tomato", name: "牛蕃茄", em: "🍅", cat: "veg", k: 15 },
+            { id: "cucumber", name: "小黃瓜", em: "🥒", cat: "veg", k: 5 },
+            { id: "lettuce", name: "生菜", em: "🥬", cat: "veg", k: 5 },
+            { id: "corn", name: "玉米粒", em: "🌽", cat: "veg", k: 40 },
+            { id: "kimchi", name: "韓式泡菜", em: "🌶️", cat: "veg", k: 15 },
+            { id: "scallion", name: "蔥花", em: "🌱", cat: "veg", k: 2 },
+            { id: "basil", name: "九層塔", em: "🌿", cat: "veg", k: 1 },
+            { id: "pineapple", name: "鳳梨", em: "🍍", cat: "veg", k: 20 },
+            { id: "bun", name: "漢堡麵包", em: "🍔", cat: "carb", k: 250 },
+            { id: "wrap", name: "蛋餅皮", em: "🫓", cat: "carb", k: 140 },
+            { id: "tortilla", name: "薄餅皮", em: "🌮", cat: "carb", k: 150 },
+            { id: "thick", name: "厚土司", em: "🍞", cat: "carb", k: 230 },
+            { id: "toast", name: "土司", em: "🍞", cat: "carb", k: 180 },
+            { id: "rice", name: "白飯", em: "🍚", cat: "carb", k: 240 },
+            { id: "brown", name: "糙米", em: "🍘", cat: "carb", k: 220 },
+            { id: "oats", name: "燕麥", em: "🌾", cat: "carb", k: 150 },
+            { id: "flour", name: "麵粉", em: "🌫️", cat: "carb", k: 50 },
+            { id: "sesame", name: "芝麻醬", em: "🫙", cat: "sauce", k: 90 },
+            { id: "seeds", name: "白芝麻", em: "⚪", cat: "sauce", k: 50 },
+            { id: "mentaiko", name: "明太子醬", em: "🍣", cat: "sauce", k: 40 },
+            { id: "mayo", name: "美乃滋", em: "🧴", cat: "sauce", k: 70 },
+            { id: "ketchup", name: "番茄醬", em: "🥫", cat: "sauce", k: 15 },
+            { id: "pb", name: "花生醬", em: "🥜", cat: "sauce", k: 95 },
+            { id: "honey", name: "蜂蜜", em: "🍯", cat: "sauce", k: 45 },
+            { id: "cashew", name: "腰果", em: "🌰", cat: "sauce", k: 90 },
+            { id: "nori", name: "海苔", em: "🟩", cat: "sauce", k: 5 },
+          ],
+          recipes: [
+            {
+              id: "burger1",
+              s: "burger",
+              name: "牛絞肉起司漢堡",
+              raw: "漢堡麵包、牛絞肉、乳酪絲、牛蕃茄",
+              req: [["bun"], ["beef"], ["shred"], ["tomato"]],
+              how: "牛絞肉捏成肉排煎熟，鋪上乳酪絲利用餘溫融化，最後夾入番茄片與麵包中。",
+              kcal: 560,
+            },
+            {
+              id: "burger2",
+              s: "burger",
+              name: "摩佐羅拉雞腿堡",
+              raw: "漢堡麵包、雞腿排、摩佐羅拉乾酪條",
+              req: [["bun"], ["chicken"], ["mozz"]],
+              how: "雞腿排煎至金黃熟透，趁熱放上乾酪條使其半融，夾入漢堡享用。",
+              kcal: 570,
+            },
+            {
+              id: "burger3",
+              s: "burger",
+              name: "鮪魚小黃瓜清爽堡",
+              raw: "漢堡麵包、水煮鮪魚、小黃瓜",
+              req: [["bun"], ["tuna"], ["cucumber"]],
+              how: "鮪魚瀝乾水分稍微調味，搭配切片小黃瓜一起夾入漢堡，口感清脆。",
+              kcal: 340,
+            },
+            {
+              id: "burger4",
+              s: "burger",
+              name: "牛肉花椰菜蛋堡",
+              raw: "漢堡麵包、牛絞肉、花椰菜、雞蛋",
+              req: [["bun"], ["beef"], ["broc"], ["egg"]],
+              how: "牛肉與切碎花椰菜一同炒熟，煎一顆荷包蛋，層層堆疊夾入。",
+              kcal: 560,
+            },
+            {
+              id: "burger5",
+              s: "burger",
+              name: "芝麻豆腐排堡",
+              raw: "漢堡麵包、板豆腐、芝麻醬",
+              req: [["bun"], ["tofu"], ["sesame"]],
+              how: "板豆腐切厚片煎至兩面金黃，抹上濃郁芝麻醬後夾入漢堡。",
+              kcal: 460,
+            },
+            {
+              id: "burger6",
+              s: "burger",
+              name: "明太子起司牛肉堡",
+              raw: "漢堡麵包、牛絞肉、乳酪絲、明太子醬",
+              req: [["bun"], ["beef"], ["shred"], ["mentaiko"]],
+              how: "牛肉排煎熟後抹上明太子醬，撒上起司融化，海陸風味交融。",
+              kcal: 590,
+            },
+            {
+              id: "burger7",
+              s: "burger",
+              name: "雞蛋花椰菜素堡",
+              raw: "漢堡麵包、雞蛋、花椰菜",
+              req: [["bun"], ["egg"], ["broc"]],
+              how: "花椰菜切碎混入蛋液中煎成蔬菜烘蛋排，夾入漢堡中。",
+              kcal: 360,
+            },
+            {
+              id: "burger8",
+              s: "burger",
+              name: "肉鬆小黃瓜蛋堡",
+              raw: "漢堡麵包、雞蛋、肉鬆、小黃瓜",
+              req: [["bun"], ["egg"], ["floss"], ["cucumber"]],
+              how: "煎一顆荷包蛋，鋪上滿滿肉鬆與清爽小黃瓜片，經典台式風味。",
+              kcal: 400,
+            },
+            {
+              id: "burger9",
+              s: "burger",
+              name: "雙蛋白牛肉豆腐堡",
+              raw: "漢堡麵包、牛絞肉、豆腐",
+              req: [["bun"], ["beef"], ["tofu"]],
+              how: "牛肉排與煎豆腐片一同夾入，雙重蛋白質口感豐富。",
+              kcal: 570,
+            },
+            {
+              id: "burger10",
+              s: "burger",
+              name: "起司鮪魚番茄堡",
+              raw: "漢堡麵包、鮪魚、乳酪絲、牛蕃茄",
+              req: [["bun"], ["tuna"], ["shred"], ["tomato"]],
+              how: "鮪魚鋪上起司加熱至融化，搭配多汁番茄片夾入。",
+              kcal: 440,
+            },
+            {
+              id: "burger11",
+              s: "burger",
+              name: "花椰菜牛肉起司堡",
+              raw: "漢堡麵包、牛絞肉、花椰菜、乳酪絲",
+              req: [["bun"], ["beef"], ["broc"], ["shred"]],
+              how: "牛絞肉與花椰菜碎炒香，撒上大量起司絲拌勻後夾入。",
+              kcal: 560,
+            },
+            {
+              id: "burger12",
+              s: "burger",
+              name: "豆腐摩佐羅拉素堡",
+              raw: "漢堡麵包、豆腐、摩佐羅拉乾酪條",
+              req: [["bun"], ["tofu"], ["mozz"]],
+              how: "豆腐煎香，放上乾酪條稍微加熱至牽絲，夾入漢堡。",
+              kcal: 450,
+            },
+            {
+              id: "burger13",
+              s: "burger",
+              name: "牛肉泡菜堡",
+              raw: "漢堡麵包、牛絞肉、韓式泡菜",
+              req: [["bun"], ["beef"], ["kimchi"]],
+              how: "牛絞肉炒熟後拌入韓式泡菜，微辣開胃的內餡直接夾入。",
+              kcal: 480,
+            },
+            {
+              id: "burger14",
+              s: "burger",
+              name: "鮪魚蛋白堡",
+              raw: "漢堡麵包、鮪魚、蛋白",
+              req: [["bun"], ["tuna"], ["egg"]],
+              how: "只取蛋白煎熟，搭配水煮鮪魚夾入，低脂高蛋白首選。",
+              kcal: 420,
+            },
+            {
+              id: "burger15",
+              s: "burger",
+              name: "芝麻雞蛋豆腐堡",
+              raw: "漢堡麵包、雞蛋、豆腐、芝麻醬",
+              req: [["bun"], ["egg"], ["tofu"], ["sesame"]],
+              how: "煎蛋與煎豆腐片疊合，淋上芝麻醬提味。",
+              kcal: 540,
+            },
+            {
+              id: "burger16",
+              s: "burger",
+              name: "牛肉番茄起司堡",
+              raw: "漢堡麵包、牛絞肉、牛蕃茄、乳酪絲",
+              req: [["bun"], ["beef"], ["tomato"], ["shred"]],
+              how: "煎好的牛肉排鋪上番茄片與起司，烤至起司融化後組合。",
+              kcal: 560,
+            },
+            {
+              id: "burger17",
+              s: "burger",
+              name: "花椰菜鮪魚堡",
+              raw: "漢堡麵包、鮪魚、花椰菜",
+              req: [["bun"], ["tuna"], ["broc"]],
+              how: "花椰菜汆燙後切碎，與鮪魚拌勻，可加少許黑胡椒調味夾入。",
+              kcal: 360,
+            },
+            {
+              id: "burger18",
+              s: "burger",
+              name: "摩佐羅拉蛋堡",
+              raw: "漢堡麵包、雞蛋、摩佐羅拉乾酪條",
+              req: [["bun"], ["egg"], ["mozz"]],
+              how: "煎蛋時將乾酪條放在蛋上使其半融包裹，夾入麵包。",
+              kcal: 420,
+            },
+            {
+              id: "burger19",
+              s: "burger",
+              name: "牛肉腰果香酥堡",
+              raw: "漢堡麵包、牛絞肉、腰果",
+              req: [["bun"], ["beef"], ["cashew"]],
+              how: "牛肉排煎熟，撒上壓碎的腰果粒增加口感與香氣。",
+              kcal: 560,
+            },
+            {
+              id: "burger20",
+              s: "burger",
+              name: "豆腐花椰菜清爽堡",
+              raw: "漢堡麵包、豆腐、花椰菜",
+              req: [["bun"], ["tofu"], ["broc"]],
+              how: "豆腐煎黃，搭配水煮瀝乾的花椰菜，清淡健康。",
+              kcal: 380,
+            },
+            {
+              id: "wrap1",
+              s: "wrap",
+              name: "牛肉起司蛋餅捲",
+              raw: "蛋餅皮、牛絞肉、乳酪絲、蛋",
+              req: [["wrap"], ["beef"], ["shred"], ["egg"]],
+              how: "牛肉炒熟備用，蛋液倒鍋中鋪皮，放入牛肉與起司捲起。",
+              kcal: 520,
+            },
+            {
+              id: "wrap2",
+              s: "wrap",
+              name: "豆腐花椰菜蛋餅",
+              raw: "蛋餅皮、豆腐、花椰菜、蛋",
+              req: [["wrap"], ["tofu"], ["broc"], ["egg"]],
+              how: "豆腐碎與花椰菜拌入蛋液煎熟，蓋上餅皮捲起。",
+              kcal: 350,
+            },
+            {
+              id: "wrap3",
+              s: "wrap",
+              name: "鮪魚小黃瓜捲",
+              raw: "餅皮、鮪魚、小黃瓜",
+              req: [["wrap", "tortilla"], ["tuna"], ["cucumber"]],
+              how: "餅皮加熱，鋪上鮪魚與小黃瓜條，捲緊即可直接食用。",
+              kcal: 240,
+            },
+            {
+              id: "wrap4",
+              s: "wrap",
+              name: "摩佐羅拉番茄餅",
+              raw: "餅皮、摩佐羅拉乾酪條、牛蕃茄",
+              req: [["wrap", "tortilla"], ["mozz"], ["tomato"]],
+              how: "餅皮加熱後放入乾酪條與番茄片，捲起稍微乾煎定型。",
+              kcal: 260,
+            },
+            {
+              id: "wrap5",
+              s: "wrap",
+              name: "牛肉花椰菜起司捲",
+              raw: "餅皮、牛絞肉、花椰菜、乳酪絲",
+              req: [["wrap", "tortilla"], ["beef"], ["broc"], ["shred"]],
+              how: "牛肉與花椰菜炒熟拌入起司，鋪在餅皮上捲起。",
+              kcal: 460,
+            },
+            {
+              id: "wrap6",
+              s: "wrap",
+              name: "芝麻豆腐捲",
+              raw: "餅皮、豆腐、芝麻醬",
+              req: [["wrap", "tortilla"], ["tofu"], ["sesame"]],
+              how: "豆腐切條煎香，塗抹芝麻醬於餅皮，包入豆腐捲起。",
+              kcal: 350,
+            },
+            {
+              id: "wrap7",
+              s: "wrap",
+              name: "泡菜牛肉蛋餅",
+              raw: "蛋餅皮、牛絞肉、泡菜、蛋",
+              req: [["wrap"], ["beef"], ["kimchi"], ["egg"]],
+              how: "蛋液煎至半熟蓋皮，翻面放炒好的牛肉與泡菜捲起。",
+              kcal: 450,
+            },
+            {
+              id: "wrap8",
+              s: "wrap",
+              name: "起司花椰菜蛋餅",
+              raw: "蛋餅皮、花椰菜、乳酪絲、蛋",
+              req: [["wrap"], ["broc"], ["shred"], ["egg"]],
+              how: "蛋液混合燙熟花椰菜碎煎熟，撒起司，蓋皮捲起。",
+              kcal: 330,
+            },
+            {
+              id: "wrap9",
+              s: "wrap",
+              name: "鮪魚豆腐捲",
+              raw: "餅皮、鮪魚、豆腐",
+              req: [["wrap", "tortilla"], ["tuna"], ["tofu"]],
+              how: "豆腐壓碎炒乾與鮪魚混合，鋪在餅皮上捲起。",
+              kcal: 330,
+            },
+            {
+              id: "wrap10",
+              s: "wrap",
+              name: "牛肉番茄薄餅",
+              raw: "薄餅皮、牛絞肉、牛蕃茄",
+              req: [["tortilla"], ["beef"], ["tomato"]],
+              how: "牛肉炒番茄至收汁，鋪在薄餅上折疊成方形或三角形。",
+              kcal: 380,
+            },
+            {
+              id: "wrap11",
+              s: "wrap",
+              name: "牛肉滑蛋捲",
+              raw: "餅皮、牛絞肉、雞蛋",
+              req: [["wrap", "tortilla"], ["beef"], ["egg"]],
+              how: "牛絞肉與蛋液炒成滑蛋，鋪在餅皮上捲起。",
+              kcal: 440,
+            },
+            {
+              id: "wrap12",
+              s: "wrap",
+              name: "雙重起司豆腐捲",
+              raw: "餅皮、豆腐、乳酪絲、起司片",
+              req: [["wrap", "tortilla"], ["tofu"], ["shred"], ["slice"]],
+              how: "豆腐煎熱，同時包入乳酪絲與起司片，捲起待融化。",
+              kcal: 400,
+            },
+            {
+              id: "wrap13",
+              s: "wrap",
+              name: "花椰菜鮪魚沙拉捲",
+              raw: "餅皮、花椰菜、鮪魚",
+              req: [["wrap", "tortilla"], ["broc"], ["tuna"]],
+              how: "花椰菜燙熟切碎拌入鮪魚，冷熱皆宜，包入餅皮。",
+              kcal: 240,
+            },
+            {
+              id: "wrap14",
+              s: "wrap",
+              name: "摩佐羅拉厚蛋捲",
+              raw: "蛋餅皮、雞蛋、摩佐羅拉乾酪條",
+              req: [["wrap"], ["egg"], ["mozz"]],
+              how: "煎厚蛋時包入乾酪條，再用餅皮捲起，口感厚實。",
+              kcal: 320,
+            },
+            {
+              id: "wrap15",
+              s: "wrap",
+              name: "腰果芝麻醬捲",
+              raw: "餅皮、腰果碎、芝麻醬",
+              req: [["wrap", "tortilla"], ["cashew"], ["sesame"]],
+              how: "餅皮抹上芝麻醬，撒上烤香的腰果碎捲起，香氣十足。",
+              kcal: 340,
+            },
+            {
+              id: "wrap16",
+              s: "wrap",
+              name: "泡菜雞腿捲",
+              raw: "餅皮、雞腿排、泡菜",
+              req: [["wrap", "tortilla"], ["chicken"], ["kimchi"]],
+              how: "雞腿排切條煎熟，與泡菜一同捲入餅皮。",
+              kcal: 400,
+            },
+            {
+              id: "wrap17",
+              s: "wrap",
+              name: "肉鬆起司蛋捲",
+              raw: "蛋餅皮、肉鬆、起司片、蛋",
+              req: [["wrap"], ["floss"], ["slice"], ["egg"]],
+              how: "經典蛋餅作法，內餡夾入起司片與滿滿肉鬆。",
+              kcal: 340,
+            },
+            {
+              id: "wrap18",
+              s: "wrap",
+              name: "番茄豆腐素捲",
+              raw: "餅皮、牛蕃茄、豆腐",
+              req: [["wrap", "tortilla"], ["tomato"], ["tofu"]],
+              how: "番茄切片與煎豆腐條交錯鋪排，清爽包捲。",
+              kcal: 280,
+            },
+            {
+              id: "wrap19",
+              s: "wrap",
+              name: "明太子牛肉捲",
+              raw: "餅皮、牛絞肉、明太子醬",
+              req: [["wrap", "tortilla"], ["beef"], ["mentaiko"]],
+              how: "牛肉炒熟拌入明太子醬，鹹鮮風味，包捲食用。",
+              kcal: 400,
+            },
+            {
+              id: "wrap20",
+              s: "wrap",
+              name: "起司花椰菜牛肉捲",
+              raw: "餅皮、牛絞肉、花椰菜、乳酪絲",
+              req: [["wrap", "tortilla"], ["beef"], ["broc"], ["shred"]],
+              how: "所有內餡炒成一鍋起司肉燥，鋪在餅皮上捲起。",
+              kcal: 460,
+            },
+            {
+              id: "cup1",
+              s: "cup",
+              name: "牛肉花椰菜溫沙拉杯",
+              raw: "牛絞肉、花椰菜",
+              req: [["beef"], ["broc"]],
+              how: "牛絞肉炒散，加入花椰菜炒熟調味，盛入杯中溫熱食用。",
+              kcal: 240,
+            },
+            {
+              id: "cup2",
+              s: "cup",
+              name: "鮪魚小黃瓜冷拌杯",
+              raw: "鮪魚、小黃瓜",
+              req: [["tuna"], ["cucumber"]],
+              how: "小黃瓜切丁與鮪魚拌勻，可加少許檸檬汁，裝杯冷食。",
+              kcal: 100,
+            },
+            {
+              id: "cup3",
+              s: "cup",
+              name: "豆腐芝麻蛋白杯",
+              raw: "豆腐、蛋白、芝麻醬",
+              req: [["tofu"], ["egg"], ["sesame"]],
+              how: "豆腐切塊，鋪上水煮蛋白丁，淋上芝麻醬。",
+              kcal: 280,
+            },
+            {
+              id: "cup4",
+              s: "cup",
+              name: "花椰菜起司蛋杯",
+              raw: "蛋、花椰菜、乳酪絲",
+              req: [["egg"], ["broc"], ["shred"]],
+              how: "花椰菜碎與蛋液混合放入馬克杯，撒起司微波蒸熟。",
+              kcal: 190,
+            },
+            {
+              id: "cup5",
+              s: "cup",
+              name: "牛肉番茄燉菜杯",
+              raw: "牛絞肉、牛蕃茄",
+              req: [["beef"], ["tomato"]],
+              how: "番茄燉爛加入牛絞肉煮至濃稠，裝杯。",
+              kcal: 240,
+            },
+            {
+              id: "cup6",
+              s: "cup",
+              name: "腰果燕麥優格杯",
+              raw: "優格、燕麥、腰果",
+              req: [["yogurt"], ["oats"], ["cashew"]],
+              how: "底層鋪燕麥，倒入優格，頂部撒上腰果碎。",
+              kcal: 360,
+            },
+            {
+              id: "cup7",
+              s: "cup",
+              name: "摩佐羅拉番茄沙拉杯",
+              raw: "摩佐羅拉乾酪、牛蕃茄",
+              req: [["mozz"], ["tomato"]],
+              how: "兩者切丁，層層堆疊，淋少許橄欖油或黑胡椒。",
+              kcal: 120,
+            },
+            {
+              id: "cup8",
+              s: "cup",
+              name: "鮪魚豆腐雙蛋白杯",
+              raw: "鮪魚、板豆腐",
+              req: [["tuna"], ["tofu"]],
+              how: "豆腐汆燙壓碎，與鮪魚混合拌勻，高蛋白補給。",
+              kcal: 190,
+            },
+            {
+              id: "cup9",
+              s: "cup",
+              name: "雞蛋花椰菜營養杯",
+              raw: "水煮蛋、花椰菜",
+              req: [["egg"], ["broc"]],
+              how: "花椰菜燙熟鋪底，放上切片水煮蛋，簡單撒鹽。",
+              kcal: 110,
+            },
+            {
+              id: "cup10",
+              s: "cup",
+              name: "牛肉玉米起司杯",
+              raw: "牛絞肉、玉米粒、乳酪絲",
+              req: [["beef"], ["corn"], ["shred"]],
+              how: "牛肉炒玉米，裝杯後鋪滿起司，微波至融化。",
+              kcal: 340,
+            },
+            {
+              id: "cup11",
+              s: "cup",
+              name: "芝麻醬拌雞胸杯",
+              raw: "雞胸/雞腿肉、芝麻醬",
+              req: [["chicken"], ["sesame"]],
+              how: "雞肉煮熟撕成絲，淋上濃郁芝麻醬裝杯。",
+              kcal: 330,
+            },
+            {
+              id: "cup12",
+              s: "cup",
+              name: "明太子豆腐蒸蛋杯",
+              raw: "雞蛋、豆腐、明太子醬",
+              req: [["egg"], ["tofu"], ["mentaiko"]],
+              how: "蛋液加豆腐丁蒸熟，出爐淋上明太子醬。",
+              kcal: 240,
+            },
+            {
+              id: "cup13",
+              s: "cup",
+              name: "泡菜鮪魚燕麥杯",
+              raw: "泡菜、鮪魚、即食燕麥",
+              req: [["kimchi"], ["tuna"], ["oats"]],
+              how: "燕麥泡軟，鋪上拌勻的泡菜鮪魚，口感豐富。",
+              kcal: 260,
+            },
+            {
+              id: "cup14",
+              s: "cup",
+              name: "肉鬆玉米蒸蛋杯",
+              raw: "雞蛋、玉米粒、肉鬆",
+              req: [["egg"], ["corn"], ["floss"]],
+              how: "玉米蛋液蒸熟成茶碗蒸，頂部撒上肉鬆。",
+              kcal: 180,
+            },
+            {
+              id: "cup15",
+              s: "cup",
+              name: "雙色花椰菜沙拉杯",
+              raw: "綠花椰菜、白花椰菜、優格/沙拉醬",
+              req: [["broc"], ["cauli"], ["yogurt", "mayo"]],
+              how: "雙色花椰菜燙熟冰鎮，拌入優格醬裝杯。",
+              kcal: 160,
+            },
+            {
+              id: "cup16",
+              s: "cup",
+              name: "起司豆腐泥杯",
+              raw: "豆腐、乳酪絲",
+              req: [["tofu"], ["shred"]],
+              how: "豆腐搗成泥拌入調味，撒起司微波加熱，口感綿密。",
+              kcal: 200,
+            },
+            {
+              id: "cup17",
+              s: "cup",
+              name: "蜂蜜優格堅果杯",
+              raw: "優格、蜂蜜、綜合堅果(腰果)",
+              req: [["yogurt"], ["honey"], ["cashew"]],
+              how: "優格淋上蜂蜜，撒上大量堅果碎。",
+              kcal: 260,
+            },
+            {
+              id: "cup18",
+              s: "cup",
+              name: "牛肉滑蛋杯",
+              raw: "牛絞肉、雞蛋",
+              req: [["beef"], ["egg"]],
+              how: "牛肉炒至半熟加入蛋液炒成滑蛋，裝杯軟嫩好入口。",
+              kcal: 300,
+            },
+            {
+              id: "cup19",
+              s: "cup",
+              name: "茄汁鮪魚燉菜杯",
+              raw: "鮪魚、番茄醬/番茄",
+              req: [["tuna"], ["ketchup", "tomato"]],
+              how: "番茄與鮪魚一同燉煮至入味，濃縮精華裝杯。",
+              kcal: 100,
+            },
+            {
+              id: "cup20",
+              s: "cup",
+              name: "摩佐羅拉綠花椰杯",
+              raw: "摩佐羅拉乾酪、花椰菜",
+              req: [["mozz"], ["broc"]],
+              how: "燙熱的花椰菜拌入乾酪丁，利用餘溫微融拌勻。",
+              kcal: 120,
+            },
+            {
+              id: "porridge1",
+              s: "porridge",
+              name: "牛肉花椰菜蛋粥",
+              raw: "白飯/燕麥、牛絞肉、花椰菜、蛋",
+              req: [["rice", "oats"], ["beef"], ["broc"], ["egg"]],
+              how: "將飯煮成粥，加入牛肉與花椰菜碎煮熟，最後打入蛋花。",
+              kcal: 550,
+            },
+            {
+              id: "porridge2",
+              s: "porridge",
+              name: "豆腐鮪魚蛋花湯",
+              raw: "豆腐、鮪魚、蛋",
+              req: [["tofu"], ["tuna"], ["egg"]],
+              how: "水滾放入豆腐與鮪魚煮湯，最後淋入蛋液煮成蛋花湯。",
+              kcal: 260,
+            },
+            {
+              id: "porridge3",
+              s: "porridge",
+              name: "起司番茄滑蛋",
+              raw: "蛋、牛蕃茄、乳酪絲",
+              req: [["egg"], ["tomato"], ["shred"]],
+              how: "番茄炒軟，倒入蛋液小火推成滑蛋，撒起司拌勻。",
+              kcal: 190,
+            },
+            {
+              id: "porridge4",
+              s: "porridge",
+              name: "牛絞肉燕麥粥",
+              raw: "燕麥、牛絞肉、蛋",
+              req: [["oats"], ["beef"], ["egg"]],
+              how: "燕麥加水煮滾，放入牛絞肉煮熟，加鹽調味。",
+              kcal: 440,
+            },
+            {
+              id: "porridge5",
+              s: "porridge",
+              name: "花椰菜豆腐蛋羹",
+              raw: "花椰菜、豆腐、蛋、勾芡水(選配)",
+              req: [["broc"], ["tofu"], ["egg"]],
+              how: "花椰菜與豆腐切碎煮湯，打入蛋花，可稍微勾芡成羹。",
+              kcal: 210,
+            },
+            {
+              id: "porridge6",
+              s: "porridge",
+              name: "鮪魚牛蕃茄蛋粥",
+              raw: "白飯、鮪魚、牛蕃茄、蛋",
+              req: [["rice"], ["tuna"], ["tomato"], ["egg"]],
+              how: "番茄熬湯底加入白飯煮粥，起鍋前加鮪魚與蛋。",
+              kcal: 420,
+            },
+            {
+              id: "porridge7",
+              s: "porridge",
+              name: "摩佐羅拉起司烘蛋",
+              raw: "雞蛋、摩佐羅拉乾酪條",
+              req: [["egg"], ["mozz"]],
+              how: "蛋液打散倒入鍋中，放入乾酪條烘至蓬鬆半融。",
+              kcal: 180,
+            },
+            {
+              id: "porridge8",
+              s: "porridge",
+              name: "芝麻豆腐蛋湯",
+              raw: "豆腐、雞蛋、芝麻醬/芝麻",
+              req: [["tofu"], ["egg"], ["sesame", "seeds"]],
+              how: "清淡豆腐蛋湯，起鍋前淋入芝麻醬增添香氣。",
+              kcal: 280,
+            },
+            {
+              id: "porridge9",
+              s: "porridge",
+              name: "牛肉玉米蛋粥",
+              raw: "白飯/燕麥、牛絞肉、玉米粒、蛋",
+              req: [["rice", "oats"], ["beef"], ["corn"], ["egg"]],
+              how: "經典粥品組合，牛肉與玉米同煮，打蛋增加滑順感。",
+              kcal: 580,
+            },
+            {
+              id: "porridge10",
+              s: "porridge",
+              name: "腰果燕麥蛋白粥",
+              raw: "燕麥、腰果碎、蛋白",
+              req: [["oats"], ["cashew"], ["egg"]],
+              how: "燕麥粥煮好後倒入蛋白液煮熟，撒上腰果碎增加口感。",
+              kcal: 340,
+            },
+            {
+              id: "porridge11",
+              s: "porridge",
+              name: "泡菜牛肉蛋粥",
+              raw: "白飯、泡菜、牛絞肉、蛋",
+              req: [["rice"], ["kimchi"], ["beef"], ["egg"]],
+              how: "泡菜剪碎與牛肉煮粥，酸辣開胃，打顆蛋更營養。",
+              kcal: 550,
+            },
+            {
+              id: "porridge12",
+              s: "porridge",
+              name: "明太子鮪魚烘蛋",
+              raw: "雞蛋、鮪魚、明太子醬",
+              req: [["egg"], ["tuna"], ["mentaiko"]],
+              how: "蛋液拌入鮪魚煎烘，表面擠上明太子醬稍微炙燒或悶熟。",
+              kcal: 200,
+            },
+            {
+              id: "porridge13",
+              s: "porridge",
+              name: "雞腿排燕麥粥",
+              raw: "燕麥、雞腿排",
+              req: [["oats"], ["chicken"]],
+              how: "雞腿排煎香切塊，放入煮好的燕麥粥中。",
+              kcal: 390,
+            },
+            {
+              id: "porridge14",
+              s: "porridge",
+              name: "起司花椰菜濃湯蛋",
+              raw: "花椰菜、牛奶/水、起司、蛋",
+              req: [["broc"], ["shred", "slice"], ["egg"]],
+              how: "花椰菜煮爛打成濃湯底，加入起司融化，煮一顆水波蛋。",
+              kcal: 190,
+            },
+            {
+              id: "porridge15",
+              s: "porridge",
+              name: "肉鬆豆腐蒸蛋",
+              raw: "雞蛋、豆腐、肉鬆",
+              req: [["egg"], ["tofu"], ["floss"]],
+              how: "豆腐鋪底倒入蛋液蒸熟，食用前撒上肉鬆。",
+              kcal: 240,
+            },
+            {
+              id: "porridge16",
+              s: "porridge",
+              name: "番茄牛肉滑蛋湯",
+              raw: "牛蕃茄、牛絞肉、蛋",
+              req: [["tomato"], ["beef"], ["egg"]],
+              how: "番茄炒出紅油加水煮滾，放牛肉，最後淋蛋液。",
+              kcal: 310,
+            },
+            {
+              id: "porridge17",
+              s: "porridge",
+              name: "芝麻醬拌水煮蛋",
+              raw: "雞蛋、芝麻醬、小黃瓜",
+              req: [["egg"], ["sesame"], ["cucumber"]],
+              how: "水煮蛋切片，底下鋪小黃瓜絲，淋上芝麻醬。",
+              kcal: 190,
+            },
+            {
+              id: "porridge18",
+              s: "porridge",
+              name: "雙起司歐姆蛋",
+              raw: "雞蛋、乳酪絲、起司片",
+              req: [["egg"], ["shred"], ["slice"]],
+              how: "歐姆蛋捲法，中間包入乳酪絲與起司片，切開爆漿。",
+              kcal: 240,
+            },
+            {
+              id: "porridge19",
+              s: "porridge",
+              name: "鮪魚玉米燕麥粥",
+              raw: "燕麥、鮪魚、玉米粒",
+              req: [["oats"], ["tuna"], ["corn"]],
+              how: "燕麥片與鮪魚、玉米同煮，快速方便的鹹粥。",
+              kcal: 280,
+            },
+            {
+              id: "porridge20",
+              s: "porridge",
+              name: "花椰菜碎米炒蛋",
+              raw: "白花椰菜(切碎如米)、雞蛋、蔥花",
+              req: [["cauli"], ["egg"], ["scallion"]],
+              how: "花椰菜碎取代飯，與雞蛋一同大火快炒，低碳飽足。",
+              kcal: 120,
+            },
+            {
+              id: "thick1",
+              s: "thick",
+              name: "牛肉起司厚片",
+              raw: "厚土司、牛絞肉、乳酪絲",
+              req: [["thick"], ["beef"], ["shred"]],
+              how: "炒熟的牛絞肉鋪在土司上，撒滿起司烤至金黃。",
+              kcal: 530,
+            },
+            {
+              id: "thick2",
+              s: "thick",
+              name: "摩佐羅拉番茄厚片",
+              raw: "厚土司、摩佐羅拉乾酪條、牛蕃茄",
+              req: [["thick"], ["mozz"], ["tomato"]],
+              how: "番茄片與乾酪條交錯鋪排，烤至起司拉絲。",
+              kcal: 340,
+            },
+            {
+              id: "thick3",
+              s: "thick",
+              name: "鮪魚小黃瓜厚片",
+              raw: "厚土司、鮪魚、小黃瓜、美乃滋",
+              req: [["thick"], ["tuna"], ["cucumber"], ["mayo"]],
+              how: "鮪魚拌美乃滋抹土司，烤後鋪上新鮮小黃瓜片。",
+              kcal: 400,
+            },
+            {
+              id: "thick4",
+              s: "thick",
+              name: "花椰菜蛋起司厚片",
+              raw: "厚土司、花椰菜、水煮蛋、起司",
+              req: [["thick"], ["broc"], ["egg"], ["shred", "slice"]],
+              how: "花椰菜碎與切片蛋鋪在土司上，蓋上起司烘烤。",
+              kcal: 420,
+            },
+            {
+              id: "thick5",
+              s: "thick",
+              name: "芝麻豆腐厚片",
+              raw: "厚土司、豆腐、芝麻醬",
+              req: [["thick"], ["tofu"], ["sesame"]],
+              how: "豆腐搗碎拌芝麻醬塗抹厚片，烤出香氣。",
+              kcal: 440,
+            },
+            {
+              id: "thick6",
+              s: "thick",
+              name: "牛肉玉米厚片",
+              raw: "厚土司、牛絞肉、玉米粒、乳酪絲",
+              req: [["thick"], ["beef"], ["corn"], ["shred"]],
+              how: "牛肉與玉米拌勻鋪料，撒起司焗烤。",
+              kcal: 570,
+            },
+            {
+              id: "thick7",
+              s: "thick",
+              name: "肉鬆起司蛋厚片",
+              raw: "厚土司、肉鬆、起司片、太陽蛋",
+              req: [["thick"], ["floss"], ["slice"], ["egg"]],
+              how: "土司放起司片與肉鬆，中間打一顆蛋烘烤。",
+              kcal: 440,
+            },
+            {
+              id: "thick8",
+              s: "thick",
+              name: "鮪魚豆腐厚片",
+              raw: "厚土司、鮪魚、豆腐",
+              req: [["thick"], ["tuna"], ["tofu"]],
+              how: "鮪魚與豆腐泥混合調味，厚塗於土司上烘烤。",
+              kcal: 420,
+            },
+            {
+              id: "thick9",
+              s: "thick",
+              name: "牛肉泡菜厚片",
+              raw: "厚土司、牛絞肉、泡菜、乳酪絲",
+              req: [["thick"], ["beef"], ["kimchi"], ["shred"]],
+              how: "泡菜牛肉鋪底，撒上起司絲烤至微焦。",
+              kcal: 540,
+            },
+            {
+              id: "thick10",
+              s: "thick",
+              name: "腰果蜂蜜起司厚片",
+              raw: "厚土司、起司片、腰果、蜂蜜",
+              req: [["thick"], ["slice"], ["cashew"], ["honey"]],
+              how: "放起司片與腰果碎烤熱，出爐淋上蜂蜜。",
+              kcal: 440,
+            },
+            {
+              id: "thick11",
+              s: "thick",
+              name: "明太子滑蛋厚片",
+              raw: "厚土司、明太子醬、雞蛋",
+              req: [["thick"], ["mentaiko"], ["egg"]],
+              how: "炒好的滑蛋鋪在土司上，擠上明太子醬稍微炙燒。",
+              kcal: 360,
+            },
+            {
+              id: "thick12",
+              s: "thick",
+              name: "摩佐羅拉牛肉丸厚片",
+              raw: "厚土司、牛絞肉(捏小丸)、摩佐羅拉、番茄醬",
+              req: [["thick"], ["beef"], ["mozz"], ["ketchup"]],
+              how: "土司抹番茄醬，放煎熟小牛肉丸與乾酪條烘烤。",
+              kcal: 540,
+            },
+            {
+              id: "thick13",
+              s: "thick",
+              name: "焗烤雞腿厚片",
+              raw: "厚土司、雞腿排、乳酪絲",
+              req: [["thick"], ["chicken"], ["shred"]],
+              how: "雞腿排切塊鋪滿土司，撒起司焗烤。",
+              kcal: 550,
+            },
+            {
+              id: "thick14",
+              s: "thick",
+              name: "番茄羅勒起司厚片",
+              raw: "厚土司、牛蕃茄、乳酪絲",
+              req: [["thick"], ["tomato"], ["shred"]],
+              how: "經典瑪格麗特風味，番茄加起司，簡單烘烤。",
+              kcal: 340,
+            },
+            {
+              id: "thick15",
+              s: "thick",
+              name: "花生醬肉鬆厚片",
+              raw: "厚土司、花生醬、肉鬆",
+              req: [["thick"], ["pb"], ["floss"]],
+              how: "土司烤酥抹花生醬，撒上厚厚一層肉鬆。",
+              kcal: 400,
+            },
+            {
+              id: "thick16",
+              s: "thick",
+              name: "芝麻醬鮪魚厚片",
+              raw: "厚土司、芝麻醬、鮪魚",
+              req: [["thick"], ["sesame"], ["tuna"]],
+              how: "鮪魚瀝乾拌入芝麻醬，塗抹烘烤，香氣獨特。",
+              kcal: 410,
+            },
+            {
+              id: "thick17",
+              s: "thick",
+              name: "雙倍起司太陽蛋厚片",
+              raw: "厚土司、乳酪絲、起司片、蛋",
+              req: [["thick"], ["shred"], ["slice"], ["egg"]],
+              how: "土司挖洞或壓凹，打蛋，周圍鋪滿兩種起司烘烤。",
+              kcal: 460,
+            },
+            {
+              id: "thick18",
+              s: "thick",
+              name: "韓式泡菜起司厚片",
+              raw: "厚土司、泡菜、起司片",
+              req: [["thick"], ["kimchi"], ["slice"]],
+              how: "泡菜剪碎鋪平，蓋上起司片烤融。",
+              kcal: 320,
+            },
+            {
+              id: "thick19",
+              s: "thick",
+              name: "鮪魚玉米沙拉厚片",
+              raw: "厚土司、鮪魚、玉米、美乃滋",
+              req: [["thick"], ["tuna"], ["corn"], ["mayo"]],
+              how: "鮪魚玉米拌美乃滋，厚厚鋪在土司上烤。",
+              kcal: 430,
+            },
+            {
+              id: "thick20",
+              s: "thick",
+              name: "蜂蜜奶油堅果厚片",
+              raw: "厚土司、奶油、綜合堅果(腰果)、蜂蜜",
+              req: [["thick"], ["butter"], ["cashew"], ["honey"]],
+              how: "土司抹奶油烤酥，撒堅果淋蜂蜜，甜點式早餐。",
+              kcal: 460,
+            },
+            {
+              id: "sandwich1",
+              s: "sandwich",
+              name: "牛肉起司三明治",
+              raw: "土司、牛絞肉、起司片、生菜",
+              req: [["toast"], ["beef"], ["slice"], ["lettuce"]],
+              how: "牛肉炒熟，與起司片、生菜一同夾入土司。",
+              kcal: 460,
+            },
+            {
+              id: "sandwich2",
+              s: "sandwich",
+              name: "鮪魚小黃瓜三明治",
+              raw: "土司、鮪魚、小黃瓜、美乃滋",
+              req: [["toast"], ["tuna"], ["cucumber"], ["mayo"]],
+              how: "鮪魚拌美乃滋，鋪上小黃瓜切片夾入。",
+              kcal: 340,
+            },
+            {
+              id: "sandwich3",
+              s: "sandwich",
+              name: "豆腐花椰菜蛋三明治",
+              raw: "土司、豆腐煎片、花椰菜、蛋",
+              req: [["toast"], ["tofu"], ["broc"], ["egg"]],
+              how: "煎蛋、煎豆腐與燙花椰菜層層堆疊。",
+              kcal: 390,
+            },
+            {
+              id: "sandwich4",
+              s: "sandwich",
+              name: "摩佐羅拉番茄三明治",
+              raw: "土司、摩佐羅拉乾酪、牛蕃茄",
+              req: [["toast"], ["mozz"], ["tomato"]],
+              how: "番茄與乾酪切片夾入，可稍微熱壓讓起司融化。",
+              kcal: 300,
+            },
+            {
+              id: "sandwich5",
+              s: "sandwich",
+              name: "牛肉蛋花椰菜夾土司",
+              raw: "土司、牛絞肉、雞蛋、花椰菜",
+              req: [["toast"], ["beef"], ["egg"], ["broc"]],
+              how: "牛肉炒花椰菜，搭配一顆荷包蛋夾入。",
+              kcal: 490,
+            },
+            {
+              id: "sandwich6",
+              s: "sandwich",
+              name: "芝麻鮪魚豆腐夾土司",
+              raw: "土司、鮪魚、豆腐、芝麻醬",
+              req: [["toast"], ["tuna"], ["tofu"], ["sesame"]],
+              how: "豆腐煎香抹芝麻醬，搭配鮪魚夾心。",
+              kcal: 460,
+            },
+            {
+              id: "sandwich7",
+              s: "sandwich",
+              name: "泡菜牛肉蛋夾土司",
+              raw: "土司、牛絞肉、泡菜、雞蛋",
+              req: [["toast"], ["beef"], ["kimchi"], ["egg"]],
+              how: "泡菜炒牛肉，加上嫩煎蛋，口味濃郁。",
+              kcal: 490,
+            },
+            {
+              id: "sandwich8",
+              s: "sandwich",
+              name: "起司玉米牛肉夾土司",
+              raw: "土司、牛絞肉、玉米粒、起司片",
+              req: [["toast"], ["beef"], ["corn"], ["slice"]],
+              how: "牛肉玉米炒熟，趁熱放上起司片夾入土司。",
+              kcal: 500,
+            },
+            {
+              id: "sandwich9",
+              s: "sandwich",
+              name: "花椰菜起司蛋夾土司",
+              raw: "土司、花椰菜碎烘蛋、起司片",
+              req: [["toast"], ["egg"], ["broc"], ["slice"]],
+              how: "將花椰菜打入蛋液煎成厚蛋，夾起司片。",
+              kcal: 280,
+            },
+            {
+              id: "sandwich10",
+              s: "sandwich",
+              name: "腰果蜂蜜起司甜夾土司",
+              raw: "土司、腰果碎、起司片、蜂蜜",
+              req: [["toast"], ["cashew"], ["slice"], ["honey"]],
+              how: "土司抹蜜，撒腰果夾起司，鹹甜酥脆。",
+              kcal: 400,
+            },
+            {
+              id: "sandwich11",
+              s: "sandwich",
+              name: "雞腿排總匯三明治",
+              raw: "土司、雞腿排、蛋、番茄",
+              req: [["toast"], ["chicken"], ["egg"], ["tomato"]],
+              how: "煎雞腿排、煎蛋、番茄片層層堆疊，切對半。",
+              kcal: 510,
+            },
+            {
+              id: "sandwich12",
+              s: "sandwich",
+              name: "明太子玉子燒三明治",
+              raw: "土司、厚蛋(玉子燒)、明太子醬",
+              req: [["toast"], ["egg"], ["mentaiko"]],
+              how: "煎厚蛋捲，抹上明太子醬夾入，日式風味。",
+              kcal: 320,
+            },
+            {
+              id: "sandwich13",
+              s: "sandwich",
+              name: "肉鬆滑蛋三明治",
+              raw: "土司、肉鬆、滑蛋、美乃滋",
+              req: [["toast"], ["floss"], ["egg"], ["mayo"]],
+              how: "土司抹美乃滋，鋪上厚厚肉鬆與濕潤滑蛋。",
+              kcal: 400,
+            },
+            {
+              id: "sandwich14",
+              s: "sandwich",
+              name: "鮪魚番茄起司三明治",
+              raw: "土司、鮪魚、牛蕃茄、起司片",
+              req: [["toast"], ["tuna"], ["tomato"], ["slice"]],
+              how: "鮪魚與番茄片、起司組合，清爽不膩。",
+              kcal: 340,
+            },
+            {
+              id: "sandwich15",
+              s: "sandwich",
+              name: "雙層牛肉吉士夾土司",
+              raw: "土司、牛絞肉排x2、起司片x2",
+              req: [["toast"], ["beef"], ["slice"]],
+              how: "兩層牛肉排夾兩層起司，肉食者最愛。",
+              kcal: 460,
+            },
+            {
+              id: "sandwich16",
+              s: "sandwich",
+              name: "芝麻醬雞絲三明治",
+              raw: "土司、雞肉絲、芝麻醬、小黃瓜",
+              req: [["toast"], ["chicken"], ["sesame"], ["cucumber"]],
+              how: "雞肉絲拌芝麻醬，搭配小黃瓜絲夾入。",
+              kcal: 520,
+            },
+            {
+              id: "sandwich17",
+              s: "sandwich",
+              name: "摩佐羅拉起司蛋三明治",
+              raw: "土司、雞蛋、摩佐羅拉乾酪",
+              req: [["toast"], ["egg"], ["mozz"]],
+              how: "煎熱蛋包入乾酪，趁熱夾入土司享受拉絲口感。",
+              kcal: 360,
+            },
+            {
+              id: "sandwich18",
+              s: "sandwich",
+              name: "泡菜鮪魚夾土司",
+              raw: "土司、泡菜、鮪魚",
+              req: [["toast"], ["kimchi"], ["tuna"]],
+              how: "泡菜瀝乾與鮪魚混合夾入，口感爽脆。",
+              kcal: 280,
+            },
+            {
+              id: "sandwich19",
+              s: "sandwich",
+              name: "花生醬牛肉三明治",
+              raw: "土司、花生醬、牛絞肉排",
+              req: [["toast"], ["pb"], ["beef"]],
+              how: "貓王三明治變體，土司抹花生醬夾入熱牛肉排。",
+              kcal: 500,
+            },
+            {
+              id: "sandwich20",
+              s: "sandwich",
+              name: "雙蛋白(蛋+豆腐)夾土司",
+              raw: "土司、雞蛋、板豆腐",
+              req: [["toast"], ["egg"], ["tofu"]],
+              how: "煎荷包蛋與煎豆腐片，簡單調味夾入，純粹營養。",
+              kcal: 380,
+            },
+            {
+              id: "rice1",
+              s: "rice",
+              name: "牛絞肉起司烤飯糰",
+              raw: "白飯/糙米、牛絞肉、乳酪絲",
+              req: [["rice", "brown"], ["beef"], ["shred"]],
+              how: "白飯拌入炒熟牛絞肉，包入乳酪絲捏成三角形，表面刷醬烤至微焦。",
+              kcal: 540,
+            },
+            {
+              id: "rice2",
+              s: "rice",
+              name: "花椰菜米鮪魚飯糰",
+              raw: "白花椰菜米、鮪魚、海苔",
+              req: [["cauli"], ["tuna"], ["nori"]],
+              how: "花椰菜米炒乾與鮪魚拌勻，用保鮮膜捏緊成球，包上海苔（低碳首選）。",
+              kcal: 120,
+            },
+            {
+              id: "rice3",
+              s: "rice",
+              name: "摩佐羅拉牛肉米披薩",
+              raw: "白飯、牛絞肉、摩佐羅拉乾酪、番茄醬",
+              req: [["rice"], ["beef"], ["mozz"], ["ketchup"]],
+              how: "白飯壓扁成餅皮煎香，抹醬鋪牛肉與乾酪，焗烤至金黃。",
+              kcal: 560,
+            },
+            {
+              id: "rice4",
+              s: "rice",
+              name: "豆腐燕麥肉鬆餅",
+              raw: "板豆腐、燕麥、肉鬆、蛋",
+              req: [["tofu"], ["oats"], ["floss"], ["egg"]],
+              how: "豆腐泥混燕麥與蛋煎成餅，撒上肉鬆與美乃滋。",
+              kcal: 400,
+            },
+            {
+              id: "rice5",
+              s: "rice",
+              name: "明太子花椰菜烤餅",
+              raw: "花椰菜米、蛋、明太子醬、乳酪絲",
+              req: [["cauli"], ["egg"], ["mentaiko"], ["shred"]],
+              how: "花椰菜米加蛋煎成圓餅，抹明太子醬撒起司烘烤。",
+              kcal: 240,
+            },
+            {
+              id: "rice6",
+              s: "rice",
+              name: "芝麻醬雞腿米披薩",
+              raw: "白飯、雞腿排、芝麻醬、乳酪絲",
+              req: [["rice"], ["chicken"], ["sesame"], ["shred"]],
+              how: "米餅皮抹芝麻醬，放切丁雞腿排與起司烤熟。",
+              kcal: 650,
+            },
+            {
+              id: "rice7",
+              s: "rice",
+              name: "腰果起司燕麥甜比薩",
+              raw: "燕麥、蜂蜜、腰果、起司片",
+              req: [["oats"], ["honey"], ["cashew"], ["slice"]],
+              how: "燕麥蛋糊煎成餅，鋪起司與腰果碎，淋蜂蜜烘烤。",
+              kcal: 360,
+            },
+            {
+              id: "rice8",
+              s: "rice",
+              name: "雙重起司牛肉丸飯糰",
+              raw: "白飯、牛絞肉、起司片、乳酪絲",
+              req: [["rice"], ["beef"], ["slice"], ["shred"]],
+              how: "牛肉丸包入乳酪絲煎熟，再用白飯包住，頂部放起司片。",
+              kcal: 600,
+            },
+            {
+              id: "rice9",
+              s: "rice",
+              name: "鮪魚玉米燕麥煎餅",
+              raw: "燕麥、鮪魚、玉米粒、蛋",
+              req: [["oats"], ["tuna"], ["corn"], ["egg"]],
+              how: "所有材料攪拌成麵糊，下鍋煎至兩面金黃酥脆。",
+              kcal: 360,
+            },
+            {
+              id: "rice10",
+              s: "rice",
+              name: "泡菜牛肉烤飯糰",
+              raw: "白飯、牛絞肉、泡菜、海苔",
+              req: [["rice"], ["beef"], ["kimchi"], ["nori"]],
+              how: "牛絞肉炒泡菜，拌入飯中捏成圓形，烤後包海苔。",
+              kcal: 480,
+            },
+            {
+              id: "rice11",
+              s: "rice",
+              name: "豆腐底夏威夷比薩",
+              raw: "板豆腐、火腿/牛肉、鳳梨/玉米、乳酪絲",
+              req: [
+                ["tofu"],
+                ["ham", "beef"],
+                ["pineapple", "corn"],
+                ["shred"],
+              ],
+              how: "厚切豆腐煎乾當餅皮，鋪料撒起司焗烤，無澱粉高蛋白。",
+              kcal: 260,
+            },
+            {
+              id: "rice12",
+              s: "rice",
+              name: "明太子鮪魚烤飯糰",
+              raw: "白飯、鮪魚、明太子醬",
+              req: [["rice"], ["tuna"], ["mentaiko"]],
+              how: "鮪魚飯糰表面擠上明太子醬，炙燒或烤箱烤香。",
+              kcal: 370,
+            },
+            {
+              id: "rice13",
+              s: "rice",
+              name: "滑蛋肉鬆米漢堡",
+              raw: "白飯(捏成兩片餅)、肉鬆、雞蛋",
+              req: [["rice"], ["floss"], ["egg"]],
+              how: "兩片米餅乾煎定型，中間夾入滑蛋與肉鬆。",
+              kcal: 380,
+            },
+            {
+              id: "rice14",
+              s: "rice",
+              name: "堅果花椰菜米球",
+              raw: "花椰菜米、腰果碎、蛋液",
+              req: [["cauli"], ["cashew"], ["egg"]],
+              how: "炒乾的花椰菜米拌入腰果與蛋液，煎熟或捏緊成一口球。",
+              kcal: 200,
+            },
+            {
+              id: "rice15",
+              s: "rice",
+              name: "番茄羅勒豆腐披薩",
+              raw: "板豆腐、牛蕃茄、九層塔、摩佐羅拉",
+              req: [["tofu"], ["tomato"], ["basil"], ["mozz"]],
+              how: "豆腐片鋪上番茄、九層塔與乾酪，義式風味焗烤。",
+              kcal: 220,
+            },
+            {
+              id: "rice16",
+              s: "rice",
+              name: "芝麻牛肉燕麥餅",
+              raw: "燕麥、牛絞肉、芝麻、蛋",
+              req: [["oats"], ["beef"], ["seeds"], ["egg"]],
+              how: "燕麥肉泥加蛋煎成餅，表面沾滿白芝麻煎香。",
+              kcal: 500,
+            },
+            {
+              id: "rice17",
+              s: "rice",
+              name: "起司雞蛋蓋飯糰",
+              raw: "白飯、雞蛋、起司片",
+              req: [["rice"], ["egg"], ["slice"]],
+              how: "捏好飯糰，煎一張蛋皮包住，上方放起司片熱融。",
+              kcal: 400,
+            },
+            {
+              id: "rice18",
+              s: "rice",
+              name: "鮪魚沙拉米披薩",
+              raw: "白飯、鮪魚、小黃瓜、美乃滋",
+              req: [["rice"], ["tuna"], ["cucumber"], ["mayo"]],
+              how: "米餅烤脆，鋪上冷拌的鮪魚小黃瓜沙拉。",
+              kcal: 400,
+            },
+            {
+              id: "rice19",
+              s: "rice",
+              name: "韓式泡菜豆腐餅",
+              raw: "板豆腐、泡菜、麵粉/燕麥粉",
+              req: [["tofu"], ["kimchi"], ["flour", "oats"]],
+              how: "豆腐捏碎拌泡菜與粉類，煎成韓式煎餅狀。",
+              kcal: 180,
+            },
+            {
+              id: "rice20",
+              s: "rice",
+              name: "極簡海苔肉鬆鍋巴",
+              raw: "白飯、海苔、肉鬆",
+              req: [["rice"], ["nori"], ["floss"]],
+              how: "白飯壓很薄煎成鍋巴，撒上海苔與肉鬆折起食用。",
+              kcal: 320,
+            },
+          ],
+        };
+        const SC = {
+          burger: "#e8432e",
+          wrap: "#ef7d1a",
+          cup: "#d6478a",
+          porridge: "#8a5cd6",
+          thick: "#b8722c",
+          sandwich: "#2f9e5a",
+          rice: "#2f86d1",
+        };
+        const CATS = [
+          ["meat", "肉、蛋、豆腐"],
+          ["dairy", "起司和乳品"],
+          ["veg", "蔬菜水果"],
+          ["carb", "麵包和飯"],
+          ["sauce", "醬料和堅果"],
+        ];
+        const DEF_DRINKS = [
+          ["milk", "🥛", "牛奶", 150, 1],
+          ["soy", "🫘", "豆漿", 120, 1],
+          ["pmilk", "🎃", "南瓜牛奶", 180, 1, ["pumpkin", "milk"]],
+          ["juice", "🧃", "果汁", 90, 1],
+          ["choc", "🍫", "可可牛奶", 200, 0],
+          ["water", "💧", "溫開水", 0, 1],
+          ["tea", "🍵", "麥茶", 0, 0],
+        ].map(([id, em, name, k, on, req]) =>
+          req ? { id, em, name, k, on, req } : { id, em, name, k, on },
+        );
+        const DEF_FRUITS = [
+          ["banana", "🍌", "香蕉", 100, 1],
+          ["apple", "🍎", "蘋果", 60, 1],
+          ["guava", "🍏", "芭樂", 40, 1],
+          ["orange", "🍊", "橘子", 50, 1],
+          ["kiwi", "🥝", "奇異果", 50, 1],
+          ["grape", "🍇", "葡萄", 60, 0],
+          ["straw", "🍓", "草莓", 30, 0],
+          ["papaya", "🧡", "木瓜", 60, 0],
+          ["dragon", "🐉", "火龍果", 60, 0],
+          ["melon", "🍉", "西瓜", 60, 0],
+          ["pine", "🍍", "鳳梨", 50, 0],
+          ["mango", "🥭", "芒果", 70, 0],
+          ["blue", "🫐", "藍莓", 40, 0],
+          ["ctom", "🍅", "小番茄", 30, 0],
+          ["pear", "🍐", "水梨", 60, 0],
+          ["wax", "🔔", "蓮霧", 40, 0],
+          ["hami", "🍈", "哈密瓜", 50, 0],
+        ].map(([id, em, name, k, on]) => ({ id, em, name, k, on }));
+        const EXTRA = [
+          { id: "potato", name: "馬鈴薯", em: "🥔", cat: "veg", k: 110 },
+          { id: "sweetp", name: "地瓜", em: "🍠", cat: "veg", k: 130 },
+          { id: "pumpkin", name: "南瓜", em: "🎃", cat: "veg", k: 50 },
+          { id: "milk", name: "牛奶", em: "🥛", cat: "dairy", k: 150 },
+        ];
+        const XR = [
+          [
+            "cup",
+            "地瓜燕麥優格杯",
+            [["sweetp"], ["yogurt"], ["oats"]],
+            "地瓜蒸熟壓成泥鋪在杯底，倒入優格，最上面撒燕麥。",
+            400,
+          ],
+          [
+            "cup",
+            "南瓜起司蛋杯",
+            [["pumpkin"], ["egg"], ["shred"]],
+            "南瓜切小丁微波至軟，加入蛋液和乳酪絲，放入馬克杯微波蒸熟。",
+            230,
+          ],
+          [
+            "porridge",
+            "南瓜牛肉蛋粥",
+            [["pumpkin"], ["rice", "oats"], ["beef"], ["egg"]],
+            "南瓜切丁和白飯或燕麥一起煮成粥，加入牛絞肉煮熟，最後打入蛋花。",
+            590,
+          ],
+          [
+            "porridge",
+            "馬鈴薯起司烘蛋",
+            [["potato"], ["egg"], ["shred"]],
+            "馬鈴薯切薄片煎軟，倒入蛋液，撒上乳酪絲蓋鍋烘熟。",
+            290,
+          ],
+          [
+            "rice",
+            "地瓜肉鬆飯糰",
+            [["sweetp"], ["rice"], ["floss"]],
+            "地瓜蒸熟切丁和白飯拌勻，包入肉鬆捏成飯糰。",
+            440,
+          ],
+          [
+            "thick",
+            "南瓜起司厚片",
+            [["thick"], ["pumpkin"], ["shred"]],
+            "南瓜蒸熟壓泥抹在厚土司上，撒乳酪絲烤到金黃。",
+            380,
+          ],
+          [
+            "sandwich",
+            "馬鈴薯鮪魚三明治",
+            [["toast"], ["potato"], ["tuna"], ["mayo"]],
+            "馬鈴薯蒸熟壓泥，拌入鮪魚和美乃滋，夾進土司。",
+            450,
+          ],
+          [
+            "wrap",
+            "地瓜起司蛋餅捲",
+            [["wrap"], ["sweetp"], ["egg"], ["slice"]],
+            "地瓜蒸熟壓泥，蛋液煎半熟蓋上蛋餅皮，翻面抹地瓜泥、放起司片捲起。",
+            430,
+          ],
+          [
+            "burger",
+            "馬鈴薯牛肉堡",
+            [["bun"], ["beef"], ["potato"], ["slice"]],
+            "馬鈴薯切片煎香，牛絞肉排煎熟後放起司片，和馬鈴薯片一起夾入漢堡。",
+            640,
+          ],
+        ].map(([s, name, req, how, kcal], i) => ({
+          id: "x" + (i + 1),
+          s,
+          name,
+          req,
+          how,
+          kcal,
+        }));
+        const EMO = [
+          ..."🥫🥚🥛🧀🥓🍖🍗🥩🌭🍔🍞🥐🥖🥯🥞🧇🫓🌯🌮🥙🍙🍚🍘🍜🍝🥟🍠🥔🌽🥕🥦🥬🥒🍅🫑🍄🧅🧄🫘🥜🌰🍌🍎🍐🍊🍋🍇🍓🫐🍒🍑🥭🍍🥝🥥🥑🍯🧈🍶🥣🍳🥪🍱🍣🍤🐟🦐🍡🍮🍰🧁🍪🍫🌶️🌿🌱🫙🧂🍈🍉🍏🎃🐉🔔🧡🍵💧🧋☕🥤",
+        ].join("");
+        const EMOS = [
+          ...new Intl.Segmenter("zh", { granularity: "grapheme" }).segment(EMO),
+        ].map((x) => x.segment);
+        const famOf = (h) =>
+          (
+            (h.match(/^#f-([a-z0-9]{2,24})(?:-parent)?$/i) || [])[1] || ""
+          ).toLowerCase();
+        const FAM = famOf(location.hash);
+        const PH = FAM ? "#f-" + FAM + "-parent" : "#parent",
+          KH = FAM ? "#f-" + FAM : "#";
+        const isP = () =>
+          FAM
+            ? /^#f-[a-z0-9]+-parent$/i.test(location.hash)
+            : location.hash === "#parent";
+        const DP = (d) =>
+          FAM ? "families/" + FAM + "/docs/" + d : "family/" + d;
+        const KEY = FAM ? "kid-breakfast-v2:" + FAM : "kid-breakfast-v2";
+        document
+          .querySelectorAll('a[href="#parent"]')
+          .forEach((a) => a.setAttribute("href", PH));
+        document
+          .querySelectorAll('a[href="#"]')
+          .forEach((a) => a.setAttribute("href", KH));
+        {
+          const t = document.getElementById("famTag");
+          if (t) t.textContent = FAM ? "家庭代碼：" + FAM : "";
+        }
+        let st = {
+          step: 1,
+          series: null,
+          food: null,
+          drink: null,
+          have: [
+            "bun",
+            "beef",
+            "shred",
+            "slice",
+            "egg",
+            "toast",
+            "thick",
+            "wrap",
+            "tofu",
+            "tuna",
+            "cucumber",
+            "tomato",
+            "rice",
+            "floss",
+            "broc",
+            "oats",
+            "yogurt",
+            "honey",
+            "sesame",
+            "milk",
+            "pumpkin",
+          ],
+          ci: [],
+          cf: [],
+          off: [],
+          fruit: null,
+        };
+        try {
+          const o = JSON.parse(localStorage.getItem(KEY) || "null");
+          if (o) Object.assign(st, o);
+          else if (!FAM) {
+            const v1 = JSON.parse(
+              localStorage.getItem("kid-breakfast-v1") || "{}",
+            );
+            if (Array.isArray(v1.ci))
+              st.ci = v1.ci.map((i) => ({
+                id: i.id,
+                em: i.em,
+                name: i.name,
+                cat: "veg",
+                k: 0,
+              }));
+          }
+        } catch (e) {}
+        for (const k of ["have", "ci", "cf", "off"])
+          if (!Array.isArray(st[k])) st[k] = [];
+        function normalize() {
+          for (const k of ["have", "ci", "cf", "off"])
+            if (!Array.isArray(st[k])) st[k] = [];
+          if (!Array.isArray(st.drinks))
+            st.drinks = DEF_DRINKS.map((d) => ({ ...d }));
+          if (!Array.isArray(st.fruits))
+            st.fruits = DEF_FRUITS.map((f) => ({ ...f }));
+          const pm = st.drinks.find((d) => d.id === "pmilk");
+          if (pm && !pm.req) pm.req = ["pumpkin", "milk"];
+          if (![1, 2, 3, 4].includes(st.step)) st.step = 1;
+        }
+        normalize();
+        /* ---- cloud sync: one shared document for settings, one for the current order ---- */
+        const DOCS = {
+          settings: ["have", "ci", "cf", "off", "drinks", "fruits"],
+          order: ["step", "series", "food", "drink", "fruit"],
+        };
+        const pick = (ks) =>
+          JSON.stringify(Object.fromEntries(ks.map((k) => [k, st[k] ?? null])));
+        let db = null,
+          timer = null;
+        const last = { settings: "", order: "" };
+        const save = () => {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(st));
+          } catch (e) {}
+          if (db) {
+            clearTimeout(timer);
+            timer = setTimeout(push, 400);
+          }
+        };
+        async function push() {
+          for (const [doc, ks] of Object.entries(DOCS)) {
+            const j = pick(ks);
+            if (j === last[doc]) continue;
+            last[doc] = j;
+            try {
+              await db.doc(DP(doc)).set(JSON.parse(j));
+              setSync("ok");
+            } catch (e) {
+              last[doc] = "";
+              setSync("err");
+            }
+          }
+        }
+        function setSync(k) {
+          const t = {
+            wait: "☁ 正在連上雲端…",
+            ok: "☁ 已雲端同步：在其他裝置打開這個網頁，會看到一樣的設定和早餐單。",
+            local: "⚠ 目前只存在這台裝置（沒有登入或連不上雲端）。",
+            err: "⚠ 雲端儲存失敗，下次修改時會再試一次。",
+          }[k];
+          for (const id of ["sync", "ksync"]) {
+            const el = document.getElementById(id);
+            if (el)
+              el.textContent =
+                id === "ksync"
+                  ? k === "ok"
+                    ? "☁ 已同步"
+                    : k === "wait"
+                      ? ""
+                      : "⚠ 只存在這台裝置"
+                  : t;
+          }
+        }
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) =>
+          String(s ?? "").replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+        const ings = () => DATA.ings.concat(EXTRA, st.ci);
+        const ing = (id) =>
+          ings().find((i) => i.id === id) || { id, name: "?", em: "❔", k: 0 };
+        const recs = () => DATA.recipes.concat(XR, st.cf);
+        const rec = (id) => recs().find((r) => r.id === id);
+        const ser = (id) => DATA.series.find((s) => s.id === id);
+        const has = (i) => st.have.includes(i);
+        const lack = (r) => r.req.filter((g) => !g.some(has));
+        const can = (r) => !st.off.includes(r.id) && !lack(r).length;
+        const pics = (r) =>
+          r.req.map((g) => ing(g.find(has) || g[0]).em).join("");
+        const cupMealVisual = (r) => {
+          const name = r.name || "";
+          const ingredientIds = r.req.flatMap((g) =>
+            g.map((id) => ing(g.find(has) || id)),
+          );
+          const uniqueIngredients = [...new Map(
+            ingredientIds.map((item) => [item.id, item]),
+          ).values()];
+          const nameRules = [
+            [/地瓜|馬鈴薯|南瓜/, ["🍠", "🥔", "🎃"]],
+            [/牛肉/, ["🥩", "🧀", "🍅"]],
+            [/鮪魚/, ["🐟", "🥒", "🧀"]],
+            [/雞胸|雞腿/, ["🍗", "🥬", "🥣"]],
+            [/豆腐|蛋白/, ["⬜", "🥚", "🌰"]],
+            [/蛋/, ["🥚", "🧀", "🥦"]],
+            [/花椰菜/, ["🥦", "🥚", "🧀"]],
+            [/起司|乳酪|乾酪/, ["🧀", "🍅", "🥚"]],
+            [/優格/, ["🥛", "🌰", "🍯"]],
+            [/燕麥/, ["🥣", "🌰", "🥛"]],
+            [/泡菜/, ["🥬", "🌶️", "🐟"]],
+            [/玉米/, ["🌽", "🥚", "🥩"]],
+            [/蜂蜜/, ["🍯", "🌰", "🥛"]],
+            [/番茄|茄汁/, ["🍅", "🐟", "🌿"]],
+            [/芝麻/, ["🌰", "🍗", "🥬"]],
+          ];
+          let icons = [];
+          for (const [pattern, matches] of nameRules) {
+            if (pattern.test(name)) icons.push(...matches);
+          }
+          if (!icons.length) {
+            icons = uniqueIngredients.map((item) => item.em).filter((em) => em && em !== "❔");
+          }
+          icons = [...new Set(icons)].slice(0, 6);
+          if (!icons.length) icons = ["🥣", "🥚", "🥦"];
+
+          let main = "#d6478a";
+          let light = "#ffd7e9";
+          let top = "#ffe0ef";
+          if (/地瓜|優格|蜂蜜|燕麥|南瓜/.test(name)) {
+            main = "#ef9f27"; light = "#ffe8aa"; top = "#fff2c7";
+          } else if (/牛肉|肉鬆/.test(name)) {
+            main = "#c86f55"; light = "#f4c9b7"; top = "#f9ded1";
+          } else if (/鮪魚|泡菜|雞胸|芝麻/.test(name)) {
+            main = "#5d83c6"; light = "#cadcff"; top = "#deEaff";
+          } else if (/豆腐|蛋|起司|花椰菜/.test(name)) {
+            main = "#9d78ca"; light = "#dfcdf8"; top = "#eee2ff";
+          } else if (/番茄|茄汁/.test(name)) {
+            main = "#db6554"; light = "#ffc4b8"; top = "#ffe1da";
+          }
+
+          const ingredients = icons
+            .map((em) => `<span aria-hidden="true">${esc(em)}</span>`)
+            .join("");
+          return `<div class="cup-meal" role="img" aria-label="${esc(name)}" style="--cup-main:${main};--cup-light:${light};--cup-top:${top}"><div class="cup-contents">${ingredients}</div></div>`;
+        };
+        const mealVisual = (r) =>
+          r.s === "cup" ? cupMealVisual(r) : esc(pics(r) || ser(r.s).em);
+        const dAvail = (d) => !!d.on && (d.req || []).every(has);
+        const drink = () =>
+          st.drinks.find((d) => d.id === st.drink && dAvail(d));
+        const fruit = () =>
+          st.fruit === "none"
+            ? { id: "none", em: "🙅", name: "不要水果", k: 0 }
+            : st.fruits.find((f) => f.id === st.fruit && f.on);
+
+        /* ---------- kid ---------- */
+        function renderSteps() {
+          const L = ["選系列", "選早餐", "飲料和水果", "完成"];
+          const done = [
+            !!st.series,
+            !!st.food,
+            !!(drink() && fruit()),
+            st.step === 4,
+          ];
+          $("steps").innerHTML = L.map(
+            (t, i) =>
+              `<li class="${st.step === i + 1 ? "on" : ""} ${done[i] && st.step !== i + 1 ? "ok" : ""}"><b>${done[i] && st.step !== i + 1 ? "✓" : i + 1}</b>${t}</li>`,
+          ).join("");
+        }
+        function renderTicket(pop) {
+          const s = ser(st.series),
+            r = rec(st.food),
+            d = drink(),
+            f = fruit();
+          $("trow").innerHTML =
+            (r
+              ? `<div class="slot${pop === "f" ? " pop" : ""}"><span class="em">${ser(r.s).em}</span><div><b>${esc(r.name)}</b><small>約 ${r.kcal} 大卡</small></div></div>`
+              : s
+                ? `<div class="slot"><span class="em">${s.em}</span><div><b>${s.name}</b><small>還沒選早餐</small></div></div>`
+                : `<div class="slot empty">還沒選早餐</div>`) +
+            (d
+              ? `<div class="slot${pop === "d" ? " pop" : ""}"><span class="em">${esc(d.em)}</span><div><b>${esc(d.name)}</b><small>約 ${d.k} 大卡</small></div></div>`
+              : `<div class="slot empty">還沒選飲料</div>`) +
+            (f
+              ? `<div class="slot${pop === "u" ? " pop" : ""}"><span class="em">${esc(f.em)}</span><div><b>${esc(f.name)}</b>${f.k ? `<small>約 ${f.k} 大卡</small>` : ""}</div></div>`
+              : `<div class="slot empty">還沒選水果</div>`);
+          const tot = (r ? r.kcal : 0) + (d ? d.k : 0) + (f ? f.k : 0);
+          $("tsum").textContent = r
+            ? `一共約 ${tot} 大卡`
+            : "一步一步選，選好會出現在這裡。";
+        }
+        function go(n) {
+          st.step = n;
+          save();
+          render();
+          $("stage").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        function render(pop) {
+          renderSteps();
+          renderTicket(pop);
+          [null, s1, s2, s3, s4][st.step]();
+        }
+        function s1() {
+          const list = DATA.series
+            .map((s, i) => {
+              const n = recs().filter((r) => r.s === s.id && can(r)).length;
+              return `<button class="sr${n ? "" : " none"}" type="button" data-s="${s.id}" style="--c:${SC[s.id]};--i:${i}"><span class="pic" aria-hidden="true">${s.em}</span><span class="tx"><h3>${s.name}</h3><p>${s.desc}</p><span class="n">${n ? `有 ${n} 道可以做` : "家裡食材不夠"}</span></span></button>`;
+            })
+            .join("");
+          const none = !recs().some(can)
+            ? `<div class="empty" style="margin-bottom:16px">還沒有可以選的早餐喔！請大人先到<a href="${PH}">大人設定</a>勾家裡有的食材。</div>`
+            : "";
+          $("stage").innerHTML =
+            none +
+            `<div class="shead"><h2>今天想吃哪一系？</h2><button class="btn" id="luck" type="button">🎲 隨便幫我挑</button></div><div class="series">${list}</div>`;
+        }
+        function s2() {
+          const s = ser(st.series);
+          if (!s) return go(1);
+          const list = recs().filter((r) => r.s === s.id && can(r));
+          $("stage").innerHTML =
+            `<div class="shead"><button class="btn" id="back1" type="button">← 換系列</button><h2>${s.em} ${s.name}：挑一道</h2>${list.length > 1 ? `<button class="btn" id="roll" type="button">🎲 幫我抽一道</button>` : ""}</div>` +
+            (list.length
+              ? `<div class="dishes" id="dishes">${list.map((r, i) => `<button class="dish${st.food === r.id ? " on" : ""}" type="button" data-r="${r.id}" style="--c:${SC[r.s]};--i:${i}"><span class="ings" aria-hidden="true">${esc(pics(r))}</span><span class="tx"><h3>${esc(r.name)}</h3><span class="kc">🔥 約 ${r.kcal} 大卡</span></span></button>`).join("")}</div>`
+              : `<div class="empty">這一系今天做不出來，換一系看看！</div>`);
+        }
+        function s3() {
+          if (!rec(st.food)) return go(2);
+          const dl = st.drinks.filter(dAvail),
+            fl = st.fruits.filter((f) => f.on),
+            d = drink(),
+            f = fruit();
+          const tile = (x, attr, i) =>
+            `<button class="drink${(attr === "d" ? st.drink : st.fruit) === x.id ? " on" : ""}" type="button" data-${attr}="${esc(x.id)}" style="--i:${i}"><span class="em" aria-hidden="true">${esc(x.em)}</span>${esc(x.name)}<small>${x.k} 大卡</small></button>`;
+          $("stage").innerHTML =
+            `<div class="shead"><button class="btn" id="back2" type="button">← 換早餐</button><h2>配一杯喝的</h2></div>` +
+            (dl.length
+              ? `<div class="drinks">${dl.map((x, i) => tile(x, "d", i)).join("")}</div>`
+              : `<div class="empty">家裡還沒有設定飲料，請大人到<a href="${PH}">大人設定</a>勾選。</div>`) +
+            `<div class="shead" style="margin-top:28px"><h2>要不要吃水果？</h2></div><div class="drinks"><button class="drink${st.fruit === "none" ? " on" : ""}" type="button" data-u="none" style="--i:0"><span class="em" aria-hidden="true">🙅</span>不要水果<small>0 大卡</small></button>${fl.map((x, i) => tile(x, "u", i + 1)).join("")}</div>` +
+            `<div class="acts" style="margin-top:24px;max-width:520px"><button class="btn red" id="finish" type="button"${d && f ? "" : ' disabled style="opacity:.45"'}>${d && f ? "完成，看我的早餐單 🎉" : d ? "再選要不要水果" : "先選一杯喝的"}</button></div>`;
+        }
+        function s4() {
+          const r = rec(st.food),
+            d = drink(),
+            f = fruit();
+          if (!r || !d || !f) return go(r ? 3 : 1);
+          const tot = r.kcal + d.k + f.k,
+            hasF = f.id !== "none";
+          const conf = Array.from(
+            { length: 28 },
+            (_, i) =>
+              `<i style="left:${(i * 37) % 100}%;background:${Object.values(SC)[i % 7]};animation-delay:${(i % 7) * 90}ms"></i>`,
+          ).join("");
+          $("stage").innerHTML =
+            `<div class="done"><div class="conf" aria-hidden="true">${conf}</div>
+   <div class="plate"><div class="disc${r.s === "cup" ? " cup-disc" : ""}">${mealVisual(r)}<span class="cup">${esc(d.em)}</span>${hasF ? `<span class="cup" style="right:auto;left:-14px">${esc(f.em)}</span>` : ""}</div><h2>${esc(r.name)}<br>配${esc(d.name)}${hasF ? "和" + esc(f.name) : ""}</h2><div><span class="big">${tot}</span> 大卡</div></div>
+   <div class="recipe"><h3>明天早上請大人幫我做 👩‍🍳</h3><ul class="chips">${r.req.map((g) => `<li>${esc(g.map((x) => ing(x).em + ing(x).name).join(" 或 "))}</li>`).join("")}</ul><p>${esc(r.how)}</p>
+   <div class="acts"><button class="btn" id="again" type="button">重新選</button><button class="btn" id="back3" type="button">換飲料或水果</button></div></div></div>`;
+        }
+        let cur = null;
+        function openDish(id) {
+          const r = rec(id);
+          if (!r) return;
+          cur = r;
+          $("dHead").style.setProperty("--c", SC[r.s]);
+          $("dIngs").textContent = pics(r);
+          $("dTitle").textContent = r.name;
+          $("dK").textContent = `🔥 約 ${r.kcal} 大卡`;
+          $("dNeed").innerHTML = r.req
+            .map(
+              (g) =>
+                `<li>${esc(g.map((x) => ing(x).em + " " + ing(x).name).join(" 或 "))}</li>`,
+            )
+            .join("");
+          $("dHow").textContent = r.how;
+          $("dPick").textContent =
+            st.food === r.id ? "✓ 已經選了，下一步" : "就吃這個！";
+          const dl = $("dlg");
+          dl.showModal ? dl.showModal() : dl.setAttribute("open", "");
+        }
+        const closeDlg = () => {
+          const dl = $("dlg");
+          dl.close ? dl.close() : dl.removeAttribute("open");
+        };
+        let rolling = false;
+        function roll() {
+          const cards = [...document.querySelectorAll("#dishes .dish")];
+          if (rolling || !cards.length) return;
+          rolling = true;
+          const end = Math.floor(Math.random() * cards.length),
+            total = cards.length * 2 + end;
+          let i = 0;
+          const tick = () => {
+            cards.forEach((c) => c.classList.remove("spin"));
+            const c = cards[i % cards.length];
+            c.classList.add("spin");
+            if (i >= total) {
+              rolling = false;
+              setTimeout(() => {
+                c.classList.remove("spin");
+                openDish(c.dataset.r);
+              }, 350);
+              return;
+            }
+            i++;
+            setTimeout(tick, 60 + i * 6);
+          };
+          tick();
+        }
+        $("stage").addEventListener("click", (e) => {
+          const t = e.target.closest("button");
+          if (!t) return;
+          if (t.dataset.s) {
+            st.series = t.dataset.s;
+            if (rec(st.food)?.s !== st.series) st.food = null;
+            go(2);
+          } else if (t.id === "luck") {
+            const ok = DATA.series.filter((s) =>
+              recs().some((r) => r.s === s.id && can(r)),
+            );
+            if (ok.length) {
+              st.series = ok[Math.floor(Math.random() * ok.length)].id;
+              st.food = null;
+              go(2);
+              setTimeout(roll, 500);
+            }
+          } else if (t.dataset.r) openDish(t.dataset.r);
+          else if (t.id === "roll") roll();
+          else if (t.dataset.d) {
+            st.drink = t.dataset.d;
+            save();
+            renderSteps();
+            renderTicket("d");
+            s3();
+          } else if (t.dataset.u) {
+            st.fruit = t.dataset.u;
+            save();
+            renderSteps();
+            renderTicket("u");
+            s3();
+          } else if (t.id === "finish") {
+            if (drink() && fruit()) go(4);
+          } else if (t.id === "back1") go(1);
+          else if (t.id === "back2") go(2);
+          else if (t.id === "back3") go(3);
+          else if (t.id === "again") {
+            st.series = null;
+            st.food = null;
+            st.drink = null;
+            st.fruit = null;
+            go(1);
+          }
+        });
+        $("dPick").addEventListener("click", () => {
+          if (!cur) return;
+          st.food = cur.id;
+          st.series = cur.s;
+          closeDlg();
+          renderTicket("f");
+          go(3);
+        });
+        $("dClose").addEventListener("click", closeDlg);
+        $("dlg").addEventListener("click", (e) => {
+          if (e.target === $("dlg")) closeDlg();
+        });
+
+        /* ---------- parent ---------- */
+        const say = (el, t, err) => {
+          $(el).textContent = t;
+          $(el).className = "msg" + (err ? " err" : "");
+        };
+        const uid = (p) =>
+          p + Date.now().toString(36) + Math.floor(Math.random() * 1e4);
+        function renderPantry() {
+          $("pantry").innerHTML = CATS.map(([c, t]) => {
+            const l = ings().filter((i) => i.cat === c);
+            return l.length
+              ? `<div class="grp">${t}</div><div class="pick">${l.map((i) => `<button class="ing" type="button" data-i="${esc(i.id)}" aria-pressed="${has(i.id)}"><span class="em" aria-hidden="true">${esc(i.em)}</span>${esc(i.name)}<span class="bx" aria-hidden="true"></span></button>`).join("")}</div>`
+              : "";
+          }).join("");
+        }
+        function renderStats() {
+          $("meter").innerHTML = DATA.series
+            .map((s) => {
+              const all = recs().filter(
+                  (r) => r.s === s.id && !st.off.includes(r.id),
+                ),
+                n = all.filter(can).length;
+              return `<div class="mt" style="--c:${SC[s.id]}">${s.em} ${s.name} <span style="float:right">${n} / ${all.length}</span><div class="bar"><i style="width:${all.length ? (n / all.length) * 100 : 0}%"></i></div></div>`;
+            })
+            .join("");
+          const gain = {};
+          for (const r of recs()) {
+            if (st.off.includes(r.id)) continue;
+            const m = lack(r);
+            if (m.length === 1)
+              for (const x of m[0]) gain[x] = (gain[x] || 0) + 1;
+          }
+          const top = Object.entries(gain)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 6);
+          const tot = recs().filter(can).length;
+          $("unlock").innerHTML =
+            `<p class="grp" style="margin-top:16px">孩子現在可以選 ${tot} 道。${top.length ? "買這些可以多做幾道：" : ""}</p>` +
+            (top.length
+              ? `<div class="unlock">${top.map(([x, n]) => `<span>${esc(ing(x).em)} ${esc(ing(x).name)}：多 ${n} 道</span>`).join("")}</div>`
+              : "");
+        }
+        function renderRecs() {
+          $("recCount").textContent =
+            `內建 7 個系列、${DATA.recipes.length} 道早餐${st.cf.length ? `，加上自己新增的 ${st.cf.length} 道` : ""}。✓ 代表家裡食材夠，按「不給孩子選」可以先藏起來。`;
+          const open = new Set(
+            [...document.querySelectorAll("details.sx[open]")].map(
+              (d) => d.dataset.s,
+            ),
+          );
+          $("recList").innerHTML = DATA.series
+            .map((s) => {
+              const l = recs().filter((r) => r.s === s.id),
+                n = l.filter(can).length;
+              return `<details class="sx" data-s="${s.id}"${open.has(s.id) ? " open" : ""}><summary style="color:${SC[s.id]}">${s.em} ${s.name}　<span style="color:var(--soft);font-size:15px">可以做 ${n} / ${l.length}</span></summary><ul class="rl">${l
+                .map((r) => {
+                  const m = lack(r),
+                    off = st.off.includes(r.id),
+                    c = r.id.startsWith("f_");
+                  return `<li class="${off ? "off" : ""}"><span class="st">${off ? "🙈" : m.length ? "·" : "✓"}</span><span><b>${esc(r.name)}${c ? "（自訂）" : ""}</b><small>${esc(r.req.map((g) => g.map((x) => ing(x).name).join("／")).join("、"))} · 約 ${r.kcal} 大卡</small>${m.length && !off ? `<small class="miss">還缺：${esc(m.map((g) => g.map((x) => ing(x).name).join("或")).join("、"))}</small>` : ""}</span><span>${c ? `<button type="button" data-del="${r.id}">刪除</button>` : `<button type="button" data-off="${r.id}">${off ? "給孩子選" : "不給孩子選"}</button>`}</span></li>`;
+                })
+                .join("")}</ul></details>`;
+            })
+            .join("");
+        }
+        function renderForms() {
+          $("niCat").innerHTML = CATS.map(
+            ([c, t]) => `<option value="${c}">${t}</option>`,
+          ).join("");
+          $("nfS").innerHTML = DATA.series
+            .map((s) => `<option value="${s.id}">${s.em} ${s.name}</option>`)
+            .join("");
+        }
+        function renderReqPick() {
+          $("ndReq").innerHTML = ings()
+            .map(
+              (i) =>
+                `<label><input type="checkbox" value="${esc(i.id)}">${esc(i.em)} ${esc(i.name)}</label>`,
+            )
+            .join("");
+          $("nfReq").innerHTML = ings()
+            .map(
+              (i) =>
+                `<label><input type="checkbox" value="${esc(i.id)}">${esc(i.em)} ${esc(i.name)}</label>`,
+            )
+            .join("");
+          $("ciList").innerHTML = st.ci
+            .map(
+              (i) =>
+                `<li><span class="st">${esc(i.em)}</span><span><b>${esc(i.name)}</b><small>${CATS.find((c) => c[0] === i.cat)?.[1] || ""}${i.k ? ` · ${i.k} 大卡` : ""}</small></span><button type="button" data-dci="${esc(i.id)}">刪除</button></li>`,
+            )
+            .join("");
+        }
+        function renderList(kind) {
+          const L = st[kind],
+            box = kind === "drinks" ? "drList" : "frList";
+          $(box).innerHTML =
+            L.map(
+              (x) =>
+                `<div class="itm"><button class="ing" type="button" data-t="${esc(x.id)}" aria-pressed="${!!x.on}"><span class="em" aria-hidden="true">${esc(x.em)}</span><span>${esc(x.name)}<br><span class="x">${x.k} 大卡${x.req && x.req.length ? `・需要${esc(x.req.map((i) => ing(i).name).join("、"))}` : ""}</span>${
+                  x.req && x.req.some((i) => !has(i))
+                    ? `<br><span class="x" style="color:var(--red)">還缺${esc(
+                        x.req
+                          .filter((i) => !has(i))
+                          .map((i) => ing(i).name)
+                          .join("、"),
+                      )}</span>`
+                    : ""
+                }</span><span class="bx" aria-hidden="true"></span></button><button class="del" type="button" data-x="${esc(x.id)}" aria-label="刪除${esc(x.name)}">✕</button></div>`,
+            ).join("") || `<p class="note">清單是空的，用下面新增。</p>`;
+        }
+        function wireList(kind, box, form, em, nm, kk, msg, def, word) {
+          $(box).addEventListener("click", (e) => {
+            const b = e.target.closest("button");
+            if (!b) return;
+            if (b.dataset.t) {
+              const x = st[kind].find((v) => v.id === b.dataset.t);
+              x.on = x.on ? 0 : 1;
+            }
+            if (b.dataset.x) {
+              const x = st[kind].find((v) => v.id === b.dataset.x);
+              st[kind] = st[kind].filter((v) => v !== x);
+              say(msg, "已刪除「" + x.name + "」");
+            }
+            save();
+            renderList(kind);
+          });
+          $(form).addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = $(nm).value.trim();
+            if (!name) return say(msg, "請輸入" + word + "名稱", 1);
+            if (st[kind].some((v) => v.name === name))
+              return say(msg, "已經有「" + name + "」了", 1);
+            const req =
+              kind === "drinks"
+                ? [...$("ndReq").querySelectorAll("input:checked")].map(
+                    (x) => x.value,
+                  )
+                : [];
+            st[kind].push(
+              Object.assign(
+                {
+                  id: uid("u_"),
+                  em: $(em).value || def,
+                  name,
+                  k: Math.max(0, Math.round(+$(kk).value || 0)),
+                  on: 1,
+                },
+                req.length ? { req } : {},
+              ),
+            );
+            save();
+            $(nm).value = "";
+            $(kk).value = "";
+            setEmo(em, def);
+            say(msg, "已新增「" + name + "」，也幫你勾成家裡有");
+            renderList(kind);
+          });
+        }
+        function renderParent() {
+          renderPantry();
+          renderList("drinks");
+          renderList("fruits");
+          renderStats();
+          renderRecs();
+          renderReqPick();
+        }
+        function refreshAfterPantry() {
+          renderStats();
+          renderRecs();
+          renderList("drinks");
+        }
+        $("pantry").addEventListener("click", (e) => {
+          const b = e.target.closest(".ing");
+          if (!b) return;
+          const i = b.dataset.i;
+          st.have = has(i) ? st.have.filter((x) => x !== i) : [...st.have, i];
+          save();
+          b.setAttribute("aria-pressed", has(i));
+          refreshAfterPantry();
+        });
+        $("ingAll").addEventListener("click", () => {
+          st.have = ings().map((i) => i.id);
+          save();
+          renderPantry();
+          refreshAfterPantry();
+        });
+        $("ingNone").addEventListener("click", () => {
+          st.have = [];
+          save();
+          renderPantry();
+          refreshAfterPantry();
+        });
+        $("recList").addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          if (b.dataset.off) {
+            const id = b.dataset.off;
+            st.off = st.off.includes(id)
+              ? st.off.filter((x) => x !== id)
+              : [...st.off, id];
+            if (st.food === id) st.food = null;
+          }
+          if (b.dataset.del) {
+            st.cf = st.cf.filter((r) => r.id !== b.dataset.del);
+            if (!rec(st.food)) st.food = null;
+          }
+          save();
+          renderStats();
+          renderRecs();
+        });
+        $("ciList").addEventListener("click", (e) => {
+          const b = e.target.closest("button[data-dci]");
+          if (!b) return;
+          const id = b.dataset.dci;
+          const used = st.cf
+            .filter((r) => r.req.some((g) => g.includes(id)))
+            .map((r) => r.name);
+          if (used.length)
+            return say(
+              "ingMsg",
+              "「" + used.join("、") + "」還用到這個食材，請先刪掉那道早餐",
+              1,
+            );
+          st.ci = st.ci.filter((i) => i.id !== id);
+          st.have = st.have.filter((x) => x !== id);
+          save();
+          say("ingMsg", "已刪除");
+          renderParent();
+        });
+        $("ingForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = $("niName").value.trim();
+          if (!name) return say("ingMsg", "請輸入食材名稱", 1);
+          if (ings().some((i) => i.name === name))
+            return say("ingMsg", "已經有「" + name + "」了", 1);
+          const id = uid("c_");
+          st.ci.push({
+            id,
+            em: $("niEm").value || "🥫",
+            name,
+            cat: $("niCat").value,
+            k: Math.max(0, Math.round(+$("niK").value || 0)),
+          });
+          st.have.push(id);
+          save();
+          $("niName").value = "";
+          $("niK").value = "";
+          setEmo("niEm", "🥫");
+          say("ingMsg", "已新增「" + name + "」，也幫你勾成家裡有");
+          renderParent();
+        });
+        $("foodForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = $("nfName").value.trim(),
+            req = [...$("nfReq").querySelectorAll("input:checked")].map(
+              (x) => x.value,
+            ),
+            how = $("nfHow").value.trim();
+          if (!name) return say("foodMsg", "請輸入早餐名稱", 1);
+          if (!req.length) return say("foodMsg", "請至少勾一樣需要的食材", 1);
+          const k =
+            $("nfK").value === ""
+              ? Math.round(
+                  (req.reduce((a, x) => a + (+ing(x).k || 0), 0) + 20) / 10,
+                ) * 10
+              : Math.max(0, Math.round(+$("nfK").value));
+          st.cf.push({
+            id: uid("f_"),
+            s: $("nfS").value,
+            name,
+            req: req.map((x) => [x]),
+            how: how || "（沒有寫作法）",
+            kcal: k,
+          });
+          save();
+          $("nfName").value = "";
+          $("nfK").value = "";
+          $("nfHow").value = "";
+          say(
+            "foodMsg",
+            "已新增「" +
+              name +
+              "」到" +
+              ser($("nfS").value).name +
+              "，約 " +
+              k +
+              " 大卡",
+          );
+          renderParent();
+        });
+        function setEmo(hid, v) {
+          $(hid).value = v;
+          const eg = document.querySelector(`.eg[data-for="${hid}"]`);
+          eg.previousElementSibling.firstElementChild.textContent = v;
+          for (const b of eg.children)
+            b.setAttribute("aria-pressed", b.textContent === v);
+        }
+        for (const eg of document.querySelectorAll(".eg")) {
+          eg.innerHTML = EMOS.map(
+            (x) => `<button type="button" aria-label="${x}">${x}</button>`,
+          ).join("");
+          setEmo(eg.dataset.for, eg.dataset.def);
+          eg.addEventListener("click", (e) => {
+            const b = e.target.closest("button");
+            if (!b) return;
+            setEmo(eg.dataset.for, b.textContent);
+            eg.parentElement.open = false;
+          });
+        }
+        document.addEventListener("click", (e) => {
+          for (const d of document.querySelectorAll(".emo[open]"))
+            if (!d.contains(e.target)) d.open = false;
+        });
+
+        wireList(
+          "drinks",
+          "drList",
+          "drForm",
+          "ndEm",
+          "ndName",
+          "ndK",
+          "drMsg",
+          "🥤",
+          "飲料",
+        );
+        wireList(
+          "fruits",
+          "frList",
+          "frForm",
+          "nuEm",
+          "nuName",
+          "nuK",
+          "frMsg",
+          "🍎",
+          "水果",
+        );
+        function route() {
+          const p = isP();
+          $("parent").hidden = !p;
+          $("kid").hidden = p;
+          if (p) {
+            renderParent();
+            for (const m of ["ingMsg", "foodMsg", "drMsg", "frMsg"]) say(m, "");
+          } else {
+            const r = rec(st.food);
+            if (st.food && !(r && can(r))) {
+              st.food = null;
+              if (st.step > 2) st.step = 2;
+            }
+            if (st.drink && !drink()) st.drink = null;
+            if (st.fruit && !fruit()) st.fruit = null;
+            if (st.step === 4 && !(drink() && fruit())) st.step = 3;
+            render();
+          }
+          window.scrollTo(0, 0);
+        }
+        window.addEventListener("hashchange", () => {
+          if (famOf(location.hash) !== FAM) {
+            try {
+              location.reload();
+            } catch (e) {}
+            return;
+          }
+          route();
+        });
+        renderForms();
+        route();
+        function rerender() {
+          if (isP()) {
+            renderPantry();
+            renderList("drinks");
+            renderList("fruits");
+            renderStats();
+            renderRecs();
+          } else render();
+        }
+        (async () => {
+          setSync("wait");
+          const to = setTimeout(() => {
+            if (!db) setSync("local");
+          }, 10000);
+          try {
+            db = window.claude?.use ? await window.claude.use("db") : null;
+          } catch (e) {
+            db = null;
+          }
+          if (!db) {
+            clearTimeout(to);
+            setSync("local");
+            return;
+          }
+          for (const [doc, ks] of Object.entries(DOCS)) {
+            db.doc(DP(doc)).onSnapshot(
+              (snap) => {
+                clearTimeout(to);
+                if (snap.exists) {
+                  const d = snap.data() || {};
+                  const inc = JSON.stringify(
+                    Object.fromEntries(ks.map((k) => [k, d[k] ?? null])),
+                  );
+                  if (inc !== last[doc]) {
+                    last[doc] = inc;
+                    const cur = pick(ks);
+                    if (inc !== cur) {
+                      for (const k of ks)
+                        st[k] =
+                          d[k] == null
+                            ? null
+                            : JSON.parse(JSON.stringify(d[k]));
+                      normalize();
+                      try {
+                        localStorage.setItem(KEY, JSON.stringify(st));
+                      } catch (e) {}
+                      rerender();
+                    }
+                  }
+                  setSync("ok");
+                } else if (!snap.metadata?.fromCache) {
+                  push();
+                }
+              },
+              () => {
+                clearTimeout(to);
+                setSync("err");
+              },
+            );
+          }
+        })();
+      }
+    </script>
+  </body>
+</html>
